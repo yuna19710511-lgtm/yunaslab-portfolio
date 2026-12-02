@@ -49,8 +49,9 @@
       if (links.width !== Math.round(Wd * dpr) || links.height !== Math.round(Hs * dpr)) { links.width = Wd * dpr; links.height = Hs * dpr; links.style.width = Wd + 'px'; links.style.height = Hs + 'px'; }
       lctx.setTransform(dpr, 0, 0, dpr, 0, 0); lctx.clearRect(0, 0, Wd, Hs);
       const S = layout.S;
-      pos.forEach(([x, y], i) => {
-        const dx = x - g.cx, dy = y - g.cy, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+      pos.forEach((p, i) => {
+        if (!p) return;                                                   // card not shown on this screen
+        const [x, y] = p, dx = x - g.cx, dy = y - g.cy, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
         const sx = g.cx + ux * S * 1.05, sy = g.cy + uy * (uy > .7 ? S * 1.4 + 30 : S * 1.15);   // downward links start below the label                    // start at the gem's edge
         const tx = Math.abs(ux) > 1e-6 ? (g.cw / 2) / Math.abs(ux) : 1e9, ty = Math.abs(uy) > 1e-6 ? (g.ch / 2) / Math.abs(uy) : 1e9;
         const back = Math.min(tx, ty), ex = x - ux * back, ey = y - uy * back;          // end at the card's edge
@@ -81,16 +82,19 @@
       spots = (mobile ? SPOTS_PHONE : Wd < 700 ? SPOTS_NARROW : SPOTS_WIDE).map(([fx, fy]) => ({ x: fx * half, y: fy * unit }));
       if (mobile) {   // phones (compact): 2 cards stacked on each side of the core, 홈페이지 제작 underneath — short page, short lines
         // 12/2: 앱·음악 a little higher, 홈페이지 up and to the right (not in a straight line under the core)
-        spots = [{ x: -half, y: -hh - 6 }, { x: half, y: -hh - 22 }, { x: -half, y: hh - 6 }, { x: half, y: hh - 12 }, { x: half * .5, y: Math.max(gB + hh + 4, 3 * hh - 12) }];
+        // 12/2: phones show 4 works (만세력 hidden) as a 2×2 around the core; 홈페이지 takes the left-bottom place
+        spots = [{ x: -half, y: -hh - 6 }, { x: half, y: -hh - 16 }, null, { x: half, y: hh - 4 }, { x: -half, y: hh + 6 }];
       }
+      cards.forEach((c, i) => { c.hidden = !spots[i]; });
       // safety: nudge any spot that would touch the gem or another card straight down until it is clear
       const hitsGem = s => Math.abs(s.x) < gL + hw && s.y < gB + hh && s.y > -(gT + hh);
-      const hitsCard = (s, i) => spots.some((o, j) => j < i && Math.abs(o.x - s.x) < 2 * hw && Math.abs(o.y - s.y) < 2 * hh);
-      spots.forEach((s, i) => { let n = 0; while ((hitsGem(s) || hitsCard(s, i)) && n++ < 400) s.y += 2; });
-      const top = Math.min(-gT - 30, ...spots.map(s => s.y - hh)), bottom = Math.max(gB, ...spots.map(s => s.y + hh));
+      const hitsCard = (s, i) => spots.some((o, j) => o && j < i && Math.abs(o.x - s.x) < 2 * hw && Math.abs(o.y - s.y) < 2 * hh);
+      spots.forEach((s, i) => { if (!s) return; let n = 0; while ((hitsGem(s) || hitsCard(s, i)) && n++ < 400) s.y += 2; });
+      const shown = spots.filter(Boolean);
+      const top = Math.min(-gT - 30, ...shown.map(s => s.y - hh)), bottom = Math.max(gB, ...shown.map(s => s.y + hh));
       const Hs = Math.ceil(bottom - top + 12), gemY = -top + 6;
       stage.style.height = Hs + 'px';
-      const shift = Wd >= 900 ? Math.round(Wd * .045) : 0;   // PC: whole group (core + 5 works) sits a little left — it leaned right next to Page Flow
+      const shift = Wd >= 900 ? Math.round(Wd * .07) : 0;    // PC: whole group (core + 5 works) sits left of centre — between the headline and Page Flow (12/2: a little more)
       layout.geo = { cx: Wd / 2 - shift, cy: gemY, cw, ch };
       coreEl.style.left = (Wd / 2 - shift - box.width / 2) + 'px';
       coreEl.style.top = (gemY - box.height * .44) + 'px';
@@ -103,12 +107,13 @@
       const g = layout.geo, time = still || reduce ? 0 : t * .001, pos = [];
       cards.forEach((c, i) => {
         const depth = .6 + (i * 7 % 5) / 10;                           // each card at its own depth → parallax
-        const s = spots[i], fy = Math.sin(time * (.55 + i * .07) + i * 1.9) * 6 + par.y * 9 * depth, fx = Math.sin(time * (.37 + i * .05) + i) * 2.5 + par.x * 12 * depth;
+        const s = spots[i]; if (!s) { pos.push(null); return; }
+        const fy = Math.sin(time * (.55 + i * .07) + i * 1.9) * 6 + par.y * 9 * depth, fx = Math.sin(time * (.37 + i * .05) + i) * 2.5 + par.x * 12 * depth;
         c.style.transform = `translate(${g.cx + s.x - g.cw / 2 + fx}px, ${g.cy + s.y - g.ch / 2 + fy}px)`;
         pos.push([g.cx + s.x + fx, g.cy + s.y + fy]);
       });
       drawLinks(pos, still ? .35 : t * .001);
-      if (hoverIdx >= 0) halo.style.transform = `translate(${pos[hoverIdx][0]}px, ${pos[hoverIdx][1]}px)`;
+      if (hoverIdx >= 0 && pos[hoverIdx]) halo.style.transform = `translate(${pos[hoverIdx][0]}px, ${pos[hoverIdx][1]}px)`;
       if (!reduce && !still) requestAnimationFrame(tick);
     }
     layout(); addEventListener('resize', () => { clearTimeout(layout.t); layout.t = setTimeout(() => { if (stage.isConnected) { layout(); tick(performance.now()); } }, 150); }, { signal: ac.signal });
