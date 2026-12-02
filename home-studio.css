@@ -80,3 +80,6 @@ html[data-yl-v2] .home-hero-copy > .home-actions { grid-column: 2; margin-top: 0
 .site-intro .intro-brand { text-shadow: 0 0 22px rgba(200,175,255,.35); }
 /* intro a little longer (12/2): 1.95s -> 2.6s */
 .site-intro, .intro-center { animation-duration: 2.6s !important; }
+
+/* a work hidden on this screen size (phones: 만세력) */
+.yl-ocard[hidden] { display: none !important; }
