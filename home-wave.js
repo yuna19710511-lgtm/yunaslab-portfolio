@@ -38,7 +38,7 @@ window.YLWave = function (host) {
     W = cv.clientWidth; H = boxH; dpr = Math.min(devicePixelRatio || 1, 2);
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     opacity = mobile ? .58 : .72;
-    R = mobile ? 85 : 150; R2 = R * R * 4; SIG2 = 2 * R * R * .45;
+    R = mobile ? 110 : 150; R2 = R * R * 4; SIG2 = 2 * R * R * .45;
     const { w: iw, h: ih, data } = src, s = Math.max(W / iw, H / ih);
     const dw = iw * s, dh = ih * s, ox = (W - dw) * (mobile ? .62 : .5), oy = (H - dh) * (mobile ? .5 : .36);
     const ramp = (t, st) => { for (let i = 1; i < st.length; i++) if (t <= st[i][0]) { const [a0, v0] = st[i - 1], [a1, v1] = st[i]; return v0 + (v1 - v0) * (t - a0) / (a1 - a0); } return st[st.length - 1][1]; };
@@ -127,23 +127,23 @@ window.YLWave = function (host) {
   let presence = 0, wvx = 0, wvy = 0;
   // Touch screens have no hover, so a soft invisible "breeze" travels along the wave every few seconds
   // and the stars stream around it the same way they do around a mouse. A real touch-drag takes over.
-  const ambient = matchMedia('(hover: none)').matches, PERIOD = 6500, TRAVEL = 4200;
+  const ambient = matchMedia('(hover: none)').matches, PERIOD = 16000, TRAVEL = 12000;   // slow and graceful: one long glide, then rest
   let gx = 0, gy = 0;
   function breeze(t) {
     if (!ambient || band.length < 3 || reduce || performance.now() - lastTouch < 2500) return;
     const ph = t % PERIOD;
     if (ph > TRAVEL) { ptr.on = 0; return; }
     const u = ph / TRAVEL, e = u * u * (3 - 2 * u), f = (1 - e) * (band.length - 1), i = Math.min(band.length - 2, f | 0), r = f - i;   // right → left, eased
-    const x = band[i][0] + (band[i + 1][0] - band[i][0]) * r, y = band[i][1] + (band[i + 1][1] - band[i][1]) * r + Math.sin(t * .003) * 18;
+    const x = band[i][0] + (band[i + 1][0] - band[i][0]) * r, y = band[i][1] + (band[i + 1][1] - band[i][1]) * r;
     if (ph < 40) { gx = x; gy = y; }
-    ptr.vx = (x - gx) * 2.2; ptr.vy = (y - gy) * 2.2; ptr.x = gx = x; ptr.y = gy = y; ptr.on = 1;
+    ptr.vx = (x - gx) * .8; ptr.vy = (y - gy) * .8; ptr.x = gx = x; ptr.y = gy = y; ptr.on = Math.sin(Math.PI * u) * .75;   // fades in and out softly
   }
   function frame(t) {
     if (!cv.isConnected) {                                              // HOME was left: stop for good
       ac.abort(); if (!document.querySelector('canvas.yl-wave')) delete document.documentElement.dataset.ylLiveWave; return;
     }
     breeze(t);
-    presence += ((ptr.on ? 1 : 0) - presence) * .12;                 // fades the cursor's influence in/out smoothly
+    presence += ((+ptr.on || 0) - presence) * .12;                 // fades the cursor's influence in/out smoothly
     wvx += (ptr.vx - wvx) * .25; wvy += (ptr.vy - wvy) * .25;          // smoothed cursor velocity (wake)
     ptr.vx *= .6; ptr.vy *= .6;
     ctx.clearRect(0, 0, W, H);
