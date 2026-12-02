@@ -90,8 +90,9 @@
       const top = Math.min(-gT - 30, ...spots.map(s => s.y - hh)), bottom = Math.max(gB, ...spots.map(s => s.y + hh));
       const Hs = Math.ceil(bottom - top + 12), gemY = -top + 6;
       stage.style.height = Hs + 'px';
-      layout.geo = { cx: Wd / 2, cy: gemY, cw, ch };
-      coreEl.style.left = (Wd / 2 - box.width / 2) + 'px';
+      const shift = Wd >= 900 ? Math.round(Wd * .045) : 0;   // PC: whole group (core + 5 works) sits a little left — it leaned right next to Page Flow
+      layout.geo = { cx: Wd / 2 - shift, cy: gemY, cw, ch };
+      coreEl.style.left = (Wd / 2 - shift - box.width / 2) + 'px';
       coreEl.style.top = (gemY - box.height * .44) + 'px';
     }
     const par = { x: 0, y: 0, tx: 0, ty: 0 }, ac = new AbortController();   // listeners + loop stop when HOME is left
