@@ -33,7 +33,7 @@ const FILMS=[
  {id:'beyond',title:'BEYOND THE SCREEN',tag:'AI MOVIE TRAILER',text:'현실과 스크린 속 세계의 경계를 넘나드는 영화 예고편',image:'./beyond-the-screen.webp',target:'works/video/beyond'}
 ];
 const APPS=[
- {id:'cutting',title:'AI 재단노트',tag:'CUTTING / WORKFLOW',text:'재단 계획을 정리하는 작업용 도구',image:'thumbnail_02_cutting_original.webp',preview:'cutting.webp',desc:'판재 규격과 재단 조건을 반영해 계획을 정리하는 프로젝트입니다.',url:external.cutting},
+ {id:'cutting',title:'AI 재단노트',tag:'CUTTING / WORKFLOW',text:'재단 계획을 정리하는 작업용 도구',image:'thumbnail_02_cutting_original.webp',preview:'cutting_measure.webp',desc:'판재 규격과 재단 조건을 반영해 계획을 정리하는 프로젝트입니다.',url:external.cutting},
  {id:'youtube',title:'유튜브 영상 분석기',tag:'VIDEO CONTENT ANALYSIS',text:'영상 내용 요약·핵심 포인트·질문',image:'app_youtube.webp',preview:'app_youtube.webp',desc:'영상 주소를 바탕으로 실제 영상 내용을 분석해 요약과 핵심 포인트를 확인하는 도구입니다. 채널 조회수나 구독자 통계 분석기가 아닙니다.',url:external.youtube},
  {id:'qr',title:'QR코드 생성기',tag:'UTILITY',text:'주소를 QR코드로 변환하는 도구',image:'qr_crystal.webp',preview:'qr_laptop.webp',desc:'주소와 텍스트를 QR코드로 만들어 활용할 수 있는 도구입니다.',url:external.qr},
  {id:'moviemind',title:'MovieMind.AI',tag:'AI MOVIE CURATOR',text:'기분에서 시작하는 영화 추천',image:'app_moviemind.webp',preview:'app_moviemind.webp',desc:'지금의 기분과 취향을 바탕으로 보고 싶은 영화를 찾아보는 AI 영화 추천 프로젝트입니다.',url:external.moviemind},
@@ -106,7 +106,7 @@ function flow(active){
 }
 function inStage(body,active='works'){return `<div class="stage-layout"><div class="stage-content">${body}</div>${flow(active)}</div>`}
 function card(item,i,path,extraClass=''){
- const title=item.title,href=route(path||(item.id==='manse'?'works/manse/app':item.id==='recipe'?'works/recipe/app':'works/'+item.id));
+ const title=item.title,href=route(path||(item.id==='manse'?'works/manse/app':item.id==='recipe'?'works/recipe/app':item.id==='web'?'works/web/sdhaus':'works/'+item.id));
  return `<a class="work-card ${extraClass}" href="${href}" aria-label="${esc(title)} 보기"><figure>${img(item.image,title+' 대표 이미지')}<span class="number">${String(i+1).padStart(2,'0')}</span></figure><div class="body"><div><small>${esc(item.tag||'PROJECT')}</small><strong>${esc(title)}</strong><p>${esc(item.text||'')}</p></div><span class="round-arrow" aria-hidden="true">→</span></div></a>`;
 }
 /* WORKS 하위 작품 갤러리: 상위 카테고리 및 HOME 공통 카드는 변경하지 않습니다. */
@@ -125,7 +125,7 @@ function about(){
 }
 /* WORKS 상위 카테고리: 이미지 없는 컬러 블록 카드 (HOME 대표 카드는 card() 그대로) */
 function categoryCard(item,i){
- const href=route(item.id==='manse'?'works/manse/app':item.id==='recipe'?'works/recipe/app':'works/'+item.id);
+ const href=route(item.id==='manse'?'works/manse/app':item.id==='recipe'?'works/recipe/app':item.id==='web'?'works/web/sdhaus':'works/'+item.id);
  return `<a class="work-card category-block category-tone-${item.id}" href="${href}" aria-label="${esc(item.title)} 보기"><div class="body"><div><small>${esc(item.tag||'PROJECT')}</small><strong>${esc(item.title)}</strong><p>${esc(item.text||'')}</p></div><span class="round-arrow" aria-hidden="true">→</span></div><span class="blk-no" aria-hidden="true">${String(i+1).padStart(2,'0')}</span></a>`;
 }
 function works(){
@@ -171,8 +171,8 @@ function hanok(){
 }
 function appDetail(kind,id){
  let entry=null,title='',preview='',description='',url=null,tag='PROJECT',status=null;
- const backPath=(kind==='manse'||kind==='recipe')?'works':kind==='apps'?'works/apps':'works/'+kind;
- const backTitle=kind==='apps'?'앱·프로그램 제작 목록으로 돌아가기':kind==='web'?'홈페이지 제작 목록으로 돌아가기':(kind==='manse'||kind==='recipe')?'WORKS 전체로 돌아가기':'WORKS 전체로 돌아가기';
+ const backPath=(kind==='manse'||kind==='recipe'||kind==='web')?'works':kind==='apps'?'works/apps':'works/'+kind;
+ const backTitle=kind==='apps'?'앱·프로그램 제작 목록으로 돌아가기':kind==='web'?'WORKS 전체로 돌아가기':(kind==='manse'||kind==='recipe')?'WORKS 전체로 돌아가기':'WORKS 전체로 돌아가기';
  if(kind==='apps'){entry=APPS.find(x=>x.id===id);if(!entry)return notFound(); ({title,desc:description,preview,url,tag,status}=entry);}
  if(kind==='web'&&id==='sdhaus'){title='SD HAUS';description='실제 제작한 인테리어 자재 브랜드 홈페이지입니다.';preview='sdhaus.webp';url=external.website;tag='WEBSITE';}
  if(kind==='manse'&&id==='app'){title='만세력';description='2026년 새로 구성한 명리 학습용 만세력입니다. 양력·음력·윤달·출생 시각을 입력하면 사주 원국과 오행·십성·대운·세운·월운을 살펴볼 수 있습니다. 《연해자평》《삼명통회》《적천수》《자평진전》《궁통보감》의 주요 관점을 참고한 해설과 다중 인물 저장 기능을 제공합니다. 절기 경계와 해석은 정밀 검증이 필요한 참고용입니다.';preview='thumbnail_04_manse.webp';url='manse-2026.html';tag='FOUR PILLARS / NEW 2026';}

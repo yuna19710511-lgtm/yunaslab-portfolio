@@ -7,7 +7,7 @@
     { title: '앱·프로그램 제작', tag: 'WORKFLOW / APP', img: 'images/cover_apps.webp', href: '#/works/apps' },
     { title: '만세력', tag: 'FOUR PILLARS', img: 'images/thumbnail_04_manse.webp', href: '#/works/manse/app' },
     { title: 'AI 음악 감상실', tag: 'AI MUSIC ROOM', img: 'images/cover_music.webp', href: '#/music' },
-    { title: '홈페이지 제작', tag: 'WEBSITE', img: 'images/cover_web.webp', href: '#/works/web' },
+    { title: '홈페이지 제작', tag: 'WEBSITE', img: 'images/cover_web.webp', href: '#/works/web/sdhaus' },
   ];
   // fixed spots around the core, deliberately a little irregular. x = share of the usable half-width, y = card heights from the gem centre
   // order: AI 영상, 앱·프로그램, 만세력, AI 음악, 홈페이지
@@ -72,7 +72,7 @@
       const S = mobile ? Math.round(Math.min(46, Wd * .115)) : Wd < 900 ? 60 : 72;   // phones: core grows with the screen
       if (layout.S !== S) { const old = coreEl.querySelector('canvas'), cv = document.createElement('canvas'); old.replaceWith(cv); layout.S = S; layout.box = YLCore(cv, S); }
       const box = layout.box;
-      const cw = mobile ? Math.min(108, Math.floor(Wd * .28)) : Wd < 900 ? 156 : 172;   // phones: cards sit beside the core
+      const cw = mobile ? Math.min(108, Math.floor(Wd * .28)) : Wd < 900 ? 187 : 206;   // phones: cards sit beside the core (12/2: PC cards +20%)
       cards.forEach(c => c.style.width = cw + 'px');
       const ch = cards[0].offsetHeight || cw * .85;
       const bob = 6, sc = 1.04, label = mobile ? 26 : 22;

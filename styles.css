@@ -569,3 +569,6 @@ h1,h2,h3,.page-title,.work-card strong{color:var(--ink)}
 /* Hero artwork extends beyond the 1550px content rail to the actual viewport edges. */
 #app>.page.home-page{overflow:visible!important;}
 #app>.page.home-page::before{left:50%!important;right:auto!important;width:100vw!important;transform:translateX(-50%);}
+
+/* 12/2: detail pages - the description panel is as tall as the image next to it */
+.page.detail-page .app-detail{align-items:stretch}.page.detail-page .app-detail .app-description{align-self:stretch}.page.detail-page .app-detail .app-preview{align-self:stretch;display:flex}.page.detail-page .app-detail .app-preview>img{width:100%;height:100%;object-fit:cover}
