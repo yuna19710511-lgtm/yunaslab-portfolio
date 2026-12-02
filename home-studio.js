@@ -72,7 +72,7 @@
       const S = mobile ? Math.round(Math.min(46, Wd * .115)) : Wd < 900 ? 60 : 72;   // phones: core grows with the screen
       if (layout.S !== S) { const old = coreEl.querySelector('canvas'), cv = document.createElement('canvas'); old.replaceWith(cv); layout.S = S; layout.box = YLCore(cv, S); }
       const box = layout.box;
-      const cw = mobile ? Math.min(108, Math.floor(Wd * .28)) : Wd < 900 ? 187 : 206;   // phones: cards sit beside the core (12/2: PC cards +20%)
+      const cw = mobile ? Math.min(162, Math.floor(Wd * .42)) : Wd < 900 ? 187 : 206;   // 12/2: phone cards +50%, PC cards +20%
       cards.forEach(c => c.style.width = cw + 'px');
       const ch = cards[0].offsetHeight || cw * .85;
       const bob = 6, sc = 1.04, label = mobile ? 26 : 22;
@@ -84,6 +84,9 @@
         // 12/2: 앱·음악 a little higher, 홈페이지 up and to the right (not in a straight line under the core)
         // 12/2: phones show 4 works (만세력 hidden) as a 2×2 around the core; 홈페이지 takes the left-bottom place
         spots = [{ x: -half, y: -hh - 6 }, { x: half, y: -hh - 16 }, null, { x: half, y: hh - 4 }, { x: -half, y: hh + 6 }];
+        // 12/2: bigger cards reach over the gem sideways → keep the 2×2 but sit the rows just above / below the gem
+        if (half < gL + hw) { const up = gT + hh, dn = gB + hh;
+          spots = [{ x: -half, y: -up - 4 }, { x: half, y: -up - 14 }, null, { x: half, y: dn - 2 }, { x: -half, y: dn + 8 }]; }
       }
       cards.forEach((c, i) => { c.hidden = !spots[i]; });
       // safety: nudge any spot that would touch the gem or another card straight down until it is clear
