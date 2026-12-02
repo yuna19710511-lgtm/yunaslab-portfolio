@@ -13,6 +13,7 @@
   // order: AI 영상, 앱·프로그램, 만세력, AI 음악, 홈페이지
   const SPOTS_WIDE = [[-.6, -.9], [.66, -.6], [-.7, .82], [.93, .62], [.06, 1.58]];    // AI 영상 moved right (12/2), 만세력 a bit left
   const SPOTS_NARROW = [[-.97, -.82], [.97, -.66], [-.96, .86], [.96, .72], [0, 1.95]];
+  const SPOTS_PHONE = [[-1, -1.32], [1, -1.2], [-1, 1.42], [1, 1.54], [0, 2.78]];      // phones: 2 above the core, 2 below, 1 at the bottom — lines fan out cleanly
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const still = false;
 
@@ -67,17 +68,17 @@
 
     function layout() {
       const Wd = stage.clientWidth, mobile = Wd < 560;
-      const S = mobile ? 38 : Wd < 900 ? 60 : 72;
+      const S = mobile ? Math.round(Math.min(50, Wd * .12)) : Wd < 900 ? 60 : 72;   // phones: core grows with the screen
       if (layout.S !== S) { const old = coreEl.querySelector('canvas'), cv = document.createElement('canvas'); old.replaceWith(cv); layout.S = S; layout.box = YLCore(cv, S); }
       const box = layout.box;
-      const cw = mobile ? Math.min(104, Math.floor(Wd * .29)) : Wd < 900 ? 156 : 172;
+      const cw = mobile ? Math.min(140, Math.floor(Wd * .335)) : Wd < 900 ? 156 : 172;   // phones: cards fill the width
       cards.forEach(c => c.style.width = cw + 'px');
       const ch = cards[0].offsetHeight || cw * .85;
       const bob = 6, sc = 1.04, label = mobile ? 26 : 22;
       // gem box around its centre (float ±4px included) and card half-size incl. bob/hover
       const gL = S + 4, gT = S * 1.24 + 8, gB = S * 1.4 + label + 8, hw = cw * sc / 2 + 10, hh = ch * sc / 2 + bob + 10;
       const half = Wd / 2 - hw, unit = ch + 8;
-      spots = (Wd < 700 ? SPOTS_NARROW : SPOTS_WIDE).map(([fx, fy]) => ({ x: fx * half, y: fy * unit }));
+      spots = (mobile ? SPOTS_PHONE : Wd < 700 ? SPOTS_NARROW : SPOTS_WIDE).map(([fx, fy]) => ({ x: fx * half, y: fy * unit }));
       // safety: nudge any spot that would touch the gem or another card straight down until it is clear
       const hitsGem = s => Math.abs(s.x) < gL + hw && s.y < gB + hh && s.y > -(gT + hh);
       const hitsCard = (s, i) => spots.some((o, j) => j < i && Math.abs(o.x - s.x) < 2 * hw && Math.abs(o.y - s.y) < 2 * hh);
