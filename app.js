@@ -35,7 +35,7 @@ const FILMS=[
 const APPS=[
  {id:'cutting',title:'AI 재단노트',tag:'CUTTING / WORKFLOW',text:'재단 계획을 정리하는 작업용 도구',image:'thumbnail_02_cutting_original.webp',preview:'cutting.webp',desc:'판재 규격과 재단 조건을 반영해 계획을 정리하는 프로젝트입니다.',url:external.cutting},
  {id:'youtube',title:'유튜브 영상 분석기',tag:'VIDEO CONTENT ANALYSIS',text:'영상 내용 요약·핵심 포인트·질문',image:'app_youtube.webp',preview:'app_youtube.webp',desc:'영상 주소를 바탕으로 실제 영상 내용을 분석해 요약과 핵심 포인트를 확인하는 도구입니다. 채널 조회수나 구독자 통계 분석기가 아닙니다.',url:external.youtube},
- {id:'qr',title:'QR코드 생성기',tag:'UTILITY',text:'주소를 QR코드로 변환하는 도구',image:'qr.webp',preview:'qr.webp',desc:'주소와 텍스트를 QR코드로 만들어 활용할 수 있는 도구입니다.',url:external.qr},
+ {id:'qr',title:'QR코드 생성기',tag:'UTILITY',text:'주소를 QR코드로 변환하는 도구',image:'qr_crystal.webp',preview:'qr_laptop.webp',desc:'주소와 텍스트를 QR코드로 만들어 활용할 수 있는 도구입니다.',url:external.qr},
  {id:'moviemind',title:'MovieMind.AI',tag:'AI MOVIE CURATOR',text:'기분에서 시작하는 영화 추천',image:'app_moviemind.webp',preview:'app_moviemind.webp',desc:'지금의 기분과 취향을 바탕으로 보고 싶은 영화를 찾아보는 AI 영화 추천 프로젝트입니다.',url:external.moviemind},
  {id:'shorts',title:'자동 쇼츠 제작 시스템',tag:'WORKFLOW / PROTOTYPE',text:'30초 광고 영상 자동화 실험',image:'cover_video.webp',preview:'cover_video.webp',desc:'사진과 로고, 자막 등의 요소를 연결해 짧은 영상을 만드는 자동화 시스템을 기획하고 실험한 프로젝트입니다.',url:null,status:'실험 및 개발 단계 · 공개 실행 주소 미제공'},
  {id:'door',title:'문틀·도어 계산기',tag:'UTILITY / CALCULATOR',text:'문틀과 도어 규격 계산',image:'app_door.webp',preview:'app_door.webp',desc:'문틀 외경과 도어 크기 등 현장 계산을 도울 수 있도록 기획한 도구입니다.',url:external.door}
