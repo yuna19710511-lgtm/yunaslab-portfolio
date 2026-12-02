@@ -11,7 +11,7 @@
   ];
   // fixed spots around the core, deliberately a little irregular. x = share of the usable half-width, y = card heights from the gem centre
   // order: AI 영상, 앱·프로그램, 만세력, AI 음악, 홈페이지
-  const SPOTS_WIDE = [[-.72, -.9], [.66, -.6], [-.7, .82], [.93, .62], [.06, 1.58]];   // AI 영상 a bit right, 만세력 a bit left
+  const SPOTS_WIDE = [[-.6, -.9], [.66, -.6], [-.7, .82], [.93, .62], [.06, 1.58]];   // AI 영상 a bit right, 만세력 a bit left
   const SPOTS_NARROW = [[-.97, -.82], [.97, -.66], [-.96, .86], [.96, .72], [0, 1.95]];
   const q = new URLSearchParams(location.search);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
