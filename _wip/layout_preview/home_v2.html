@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <base href="../../">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>HOME v2 미리보기 — 코어 + 5개 작업 공전 + 은하수</title>
+  <script>document.documentElement.classList.add('intro-seen')</script>
+  <link rel="stylesheet" href="styles.css?v=20261128-final-v23">
+  <link rel="stylesheet" href="music-room.css">
+  <style>.site-intro{display:none!important}</style>
+  <link rel="stylesheet" href="_wip/layout_preview/v2.css">
+</head>
+<body>
+  <div class="site-intro" aria-hidden="true"></div>
+  <div class="site-frame">
+    <header class="site-header">
+      <a class="brand" href="#/home">YUNASLAB</a>
+      <nav class="top-nav"><a href="#/home" data-nav="home">HOME</a><a href="#/about" data-nav="about">ABOUT</a><a href="#/works" data-nav="works">WORKS</a><a href="#/music" data-nav="music">AI 음악 감상실</a><a href="#/tools" data-nav="tools">TOOLS</a></nav>
+      <button id="mobile-menu-button" class="mobile-menu-button" type="button"><span></span><span></span><span></span></button>
+    </header>
+    <nav id="mobile-nav" class="mobile-nav" hidden></nav>
+    <main id="app" tabindex="-1"></main>
+    <footer class="site-footer"><span>© 2026 YUNASLAB · Sohn Yuna</span><span>AI로 기획하고, 만들고, 연결합니다.</span></footer>
+  </div>
+  <dialog id="video-dialog" class="video-dialog"><div class="dialog-top"><strong id="dialog-title"></strong><button id="dialog-close" type="button">닫기</button></div><video id="dialog-video"></video></dialog>
+  <script src="music-room.js"></script>
+  <script src="app.js?v=20261128-final-v23"></script>
+  <script src="_wip/layout_preview/core.js"></script>
+  <script src="_wip/layout_preview/wave.js"></script>
+  <script src="_wip/layout_preview/v2.js"></script>
+</body>
+</html>
