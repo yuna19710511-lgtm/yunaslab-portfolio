@@ -68,10 +68,10 @@
 
     function layout() {
       const Wd = stage.clientWidth, mobile = Wd < 560;
-      const S = mobile ? Math.round(Math.min(50, Wd * .12)) : Wd < 900 ? 60 : 72;   // phones: core grows with the screen
+      const S = mobile ? Math.round(Math.min(46, Wd * .115)) : Wd < 900 ? 60 : 72;   // phones: core grows with the screen
       if (layout.S !== S) { const old = coreEl.querySelector('canvas'), cv = document.createElement('canvas'); old.replaceWith(cv); layout.S = S; layout.box = YLCore(cv, S); }
       const box = layout.box;
-      const cw = mobile ? Math.min(126, Math.floor(Wd * .31)) : Wd < 900 ? 156 : 172;   // phones: cards fill the width
+      const cw = mobile ? Math.min(108, Math.floor(Wd * .28)) : Wd < 900 ? 156 : 172;   // phones: cards sit beside the core
       cards.forEach(c => c.style.width = cw + 'px');
       const ch = cards[0].offsetHeight || cw * .85;
       const bob = 6, sc = 1.04, label = mobile ? 26 : 22;
@@ -79,9 +79,8 @@
       const gL = S + 4, gT = S * 1.24 + 8, gB = S * 1.4 + label + 8, hw = cw * sc / 2 + 10, hh = ch * sc / 2 + bob + 10;
       const half = Wd / 2 - hw, unit = ch + 8;
       spots = (mobile ? SPOTS_PHONE : Wd < 700 ? SPOTS_NARROW : SPOTS_WIDE).map(([fx, fy]) => ({ x: fx * half, y: fy * unit }));
-      if (mobile) {   // phones: snug rows measured from the real core/card sizes — 2 just above the core, 2 just below, 1 under them
-        const up = -(gT + hh) - 2, dn = gB + hh + 2, xs = half * .86;
-        spots = [{ x: -xs, y: up - 8 }, { x: xs, y: up }, { x: -xs, y: dn }, { x: xs, y: dn + 8 }, { x: 0, y: dn + 2 * hh + 6 }];
+      if (mobile) {   // phones (compact): 2 cards stacked on each side of the core, 홈페이지 제작 underneath — short page, short lines
+        spots = [{ x: -half, y: -hh - 6 }, { x: half, y: -hh + 6 }, { x: -half, y: hh - 6 }, { x: half, y: hh + 6 }, { x: 0, y: Math.max(gB + hh + 4, 3 * hh + 8) }];
       }
       // safety: nudge any spot that would touch the gem or another card straight down until it is clear
       const hitsGem = s => Math.abs(s.x) < gL + hw && s.y < gB + hh && s.y > -(gT + hh);
