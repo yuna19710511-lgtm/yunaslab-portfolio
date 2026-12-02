@@ -11,7 +11,7 @@ window.YLWave = function (host) {
   const ctx = cv.getContext('2d');
   const glow = document.createElement('canvas'), gctx = glow.getContext('2d');
   const img = new Image(); img.src = 'images/home-galaxy-approved.png';
-  let W = 0, H = 0, dpr = 1, stars = [], src = null, opacity = .72, R = 150, R2 = 0, SIG2 = 0, band = [], lastTouch = -1e9;
+  let W = 0, H = 0, dpr = 1, stars = [], src = null, opacity = .72, R = 150, R2 = 0, SIG2 = 0, band = [], lastTouch = -1e9, fdx = -1, fdy = 0;
   const ptr = { x: -1e4, y: -1e4, vx: 0, vy: 0, seen: false };
   const ac = new AbortController(), sig = { signal: ac.signal };   // everything stops when HOME is left
 
@@ -98,6 +98,7 @@ window.YLWave = function (host) {
       for (const st of stars) if (st.body && st.hx >= x0 && st.hx < x1) { sw += st.a; sy += st.hy * st.a; }
       if (sw > 2) band.push([x0 + W / cols / 2, sy / sw]);
     }
+    if (band.length > 2) { const a = band[band.length - 1], b = band[0], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; fdx = (b[0] - a[0]) / l; fdy = (b[1] - a[1]) / l; }   // flow direction: along the band, right → left
   }
 
   // Soft, elastic field: each star has a little mass, a spring to its home and damping.
@@ -142,7 +143,8 @@ window.YLWave = function (host) {
     if (!cv.isConnected) {                                              // HOME was left: stop for good
       ac.abort(); if (!document.querySelector('canvas.yl-wave')) delete document.documentElement.dataset.ylLiveWave; return;
     }
-    breeze(t);
+    // touch screens: no pushing — the stars just twinkle while light and a soft sway flow along the galaxy band
+    const flow = ambient && !reduce, ft = t * .00085;
     presence += ((+ptr.on || 0) - presence) * .12;                 // fades the cursor's influence in/out smoothly
     wvx += (ptr.vx - wvx) * .25; wvy += (ptr.vy - wvy) * .25;          // smoothed cursor velocity (wake)
     ptr.vx *= .6; ptr.vy *= .6;
@@ -166,22 +168,24 @@ window.YLWave = function (host) {
         if (Math.abs(s.vx) + Math.abs(s.vy) < .004 && Math.abs(s.x - s.hx) + Math.abs(s.y - s.hy) < .02 && !(presence > .01 && d2 < R2)) { s.vx = s.vy = 0; s.x = s.hx; s.y = s.hy; }   // fully at rest
         else { s.x += s.vx; s.y += s.vy; }
       }
+      let ox = 0, oy = 0, fb = 1;
+      if (flow) { const p = (s.hx * fdx + s.hy * fdy) * .011 - ft, sw = Math.sin(p); ox = fdx * sw * 3.2; oy = fdy * sw * 3.2; fb = .62 + .58 * Math.max(0, Math.sin(p * .5 + 1)) ** 2; }
       const spd = s.vx || s.vy ? Math.abs(s.vx) + Math.abs(s.vy) : 0, flare = spd > .3 ? Math.min(1.6, spd * .22) : 0;   // moving stars glitter
       if (s.body) {                                                     // wave body: small additive light points
         if (!bodyOn) { ctx.globalCompositeOperation = 'lighter'; bodyOn = true; }
         const z = s.size * (1 + flare * .25);
-        ctx.globalAlpha = Math.min(1, s.a * (1 + flare * 1.4) * (opacity / .72)); ctx.drawImage(sprite(s.col), s.x - z, s.y - z, z * 2, z * 2);
+        ctx.globalAlpha = Math.min(1, s.a * fb * (1 + flare * 1.4) * (opacity / .72)); ctx.drawImage(sprite(s.col), s.x + ox - z, s.y + oy - z, z * 2, z * 2);
         continue;
       }
       if (bodyOn) { ctx.globalCompositeOperation = 'source-over'; bodyOn = false; }
       const w = Math.sin(t * .001 * s.sp + s.ph), tw = reduce ? .85 : Math.max(.1, .5 + .5 * w) ** 1.5;
-      const a = s.a * Math.min(1.8, tw + flare) * (opacity / .72);
+      const a = s.a * fb * Math.min(1.8, tw + flare) * (opacity / .72);
       if (s.glint && !reduce) {
         const g = Math.max(0, w) ** 6;
-        if (g > .02) { const L = 1.5 + 4.5 * g; ctx.fillStyle = `rgba(255,248,255,${.85 * g})`; ctx.fillRect(s.x - L, s.y - .5, L * 2, 1); ctx.fillRect(s.x - .5, s.y - L, 1, L * 2); }
+        if (g > .02) { const L = 1.5 + 4.5 * g; ctx.fillStyle = `rgba(255,248,255,${.85 * g})`; ctx.fillRect(s.x + ox - L, s.y + oy - .5, L * 2, 1); ctx.fillRect(s.x + ox - .5, s.y + oy - L, 1, L * 2); }
       }
       ctx.globalAlpha = a > 1 ? 1 : a; ctx.fillStyle = s.cs;            // numeric alpha + cached colour: much cheaper than an rgba() string per star
-      if (s.size > 1.1) { ctx.beginPath(); ctx.arc(s.x, s.y, s.size * .53, 0, 6.283); ctx.fill(); } else { const z = s.size * .88; ctx.fillRect(s.x, s.y, z, z); }
+      if (s.size > 1.1) { ctx.beginPath(); ctx.arc(s.x + ox, s.y + oy, s.size * .53, 0, 6.283); ctx.fill(); } else { const z = s.size * .88; ctx.fillRect(s.x + ox, s.y + oy, z, z); }
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     requestAnimationFrame(frame);

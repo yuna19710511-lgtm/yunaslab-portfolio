@@ -1,6 +1,6 @@
 /* Opening intro (first visit of a session): the same twinkling milky-way stars as the HOME wave,
    replacing the old blurred light bloom. Stars softly gather into a curved galaxy band around the
-   YUNASLAB title, glints sparkle, then the whole intro fades (timing stays with the CSS: 1.95s). */
+   YUNASLAB title, glints sparkle, then the whole intro fades (timing with the CSS: 2.6s). */
 (() => {
   const intro = document.querySelector('.site-intro');
   if (!intro || document.documentElement.classList.contains('intro-seen')) return;
@@ -30,7 +30,7 @@
     rg.addColorStop(0, `rgba(${c},.9)`); rg.addColorStop(.4, `rgba(${c},.3)`); rg.addColorStop(1, `rgba(${c},0)`); g.fillStyle = rg; g.fillRect(0, 0, 64, 64); return s; };
   const SPR = ['168,130,240', '226,150,210', '120,150,250', '200,170,255'].map(sprite);
   for (let i = 0; i < 220; i++) { const u = Math.random() * 1.2 - .1; glows.push({ x: u * W + gauss() * m * .05, y: bandY(u) + gauss() * m * .07, r: m * (.03 + Math.random() * .07), a: .05 + Math.random() * .09, s: SPR[Math.random() * SPR.length | 0], d: Math.random() * .4 }); }
-  const t0 = performance.now(), END = 2100, ease = u => 1 - Math.pow(1 - u, 3);
+  const t0 = performance.now(), END = 2800, ease = u => 1 - Math.pow(1 - u, 3);
   function frame(now) {
     const t = now - t0;
     if (t > END || !cv.isConnected) { cv.remove(); return; }
@@ -40,10 +40,10 @@
     cg.addColorStop(0, `rgba(150,120,220,${.16 * k})`); cg.addColorStop(.5, `rgba(110,85,180,${.06 * k})`); cg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
-    for (const g of glows) { const u = Math.max(0, Math.min(1, (t / 1000 - g.d) / .9)); if (u <= 0) continue; ctx.globalAlpha = g.a * ease(u); ctx.drawImage(g.s, g.x - g.r, g.y - g.r, g.r * 2, g.r * 2); }
+    for (const g of glows) { const u = Math.max(0, Math.min(1, (t / 1000 - g.d) / 1.2)); if (u <= 0) continue; ctx.globalAlpha = g.a * ease(u); ctx.drawImage(g.s, g.x - g.r, g.y - g.r, g.r * 2, g.r * 2); }
     ctx.globalCompositeOperation = 'source-over';
     for (const s of stars) {
-      const u = Math.max(0, Math.min(1, (t / 1000 - s.d) / .95)); if (u <= 0) continue;
+      const u = Math.max(0, Math.min(1, (t / 1000 - s.d) / 1.25)); if (u <= 0) continue;
       const e = ease(u), x = s.sx + (s.x - s.sx) * e, y = s.sy + (s.y - s.sy) * e;
       const w = Math.sin(t * .001 * s.sp + s.ph), tw = Math.max(.15, .55 + .45 * w);
       ctx.globalAlpha = Math.min(1, s.a * tw * Math.min(1, u * 2.2)); ctx.fillStyle = `rgb(${s.col[0]},${s.col[1]},${s.col[2]})`;
