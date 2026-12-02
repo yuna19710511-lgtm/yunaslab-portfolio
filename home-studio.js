@@ -80,7 +80,8 @@
       const half = Wd / 2 - hw, unit = ch + 8;
       spots = (mobile ? SPOTS_PHONE : Wd < 700 ? SPOTS_NARROW : SPOTS_WIDE).map(([fx, fy]) => ({ x: fx * half, y: fy * unit }));
       if (mobile) {   // phones (compact): 2 cards stacked on each side of the core, 홈페이지 제작 underneath — short page, short lines
-        spots = [{ x: -half, y: -hh - 6 }, { x: half, y: -hh + 6 }, { x: -half, y: hh - 6 }, { x: half, y: hh + 6 }, { x: 0, y: Math.max(gB + hh + 4, 3 * hh + 8) }];
+        // 12/2: 앱·음악 a little higher, 홈페이지 up and to the right (not in a straight line under the core)
+        spots = [{ x: -half, y: -hh - 6 }, { x: half, y: -hh - 22 }, { x: -half, y: hh - 6 }, { x: half, y: hh - 12 }, { x: half * .5, y: Math.max(gB + hh + 4, 3 * hh - 12) }];
       }
       // safety: nudge any spot that would touch the gem or another card straight down until it is clear
       const hitsGem = s => Math.abs(s.x) < gL + hw && s.y < gB + hh && s.y > -(gT + hh);
