@@ -60,3 +60,16 @@ html[data-yl-v2] .home-hero-copy > .home-actions { grid-column: 2; margin-top: 0
   background: radial-gradient(circle, rgba(205,180,255,.30) 0%, rgba(180,150,245,.14) 38%, rgba(160,130,235,0) 70%); }
 .yl-halo.on { opacity: 1; }
 @media (max-width: 720px) { .yl-halo { left: -130px; top: -130px; width: 260px; height: 260px; } }
+
+/* phones (12/2): calmer type so the core and works read clearly; the stage fills the screen */
+@media (max-width: 720px) {
+  html[data-yl-v2] .home-hero-copy { padding-bottom: 4px; }
+  html[data-yl-v2] .home-hero-copy > .eyebrow { font-size: 10.5px; }
+  html[data-yl-v2] .home-script-title { font-size: 27px !important; margin: 4px 0 6px !important; }
+  html[data-yl-v2] .home-hero-copy h1 { font-size: 23px; line-height: 1.32; letter-spacing: -.04em; margin: 2px 0 8px; }
+  html[data-yl-v2] .home-hero-copy > p { font-size: 13px; line-height: 1.55; color: #b9b2c4; }
+  html[data-yl-v2] .home-hero-copy > .home-actions { gap: 8px; margin-top: 14px !important; }
+  html[data-yl-v2] .home-hero-copy .home-actions a { min-height: 0; height: auto; padding: 8px 15px; font-size: 12px; border-radius: 999px; }
+  .yl-orbit { margin-top: 18px; }
+  .yl-links { opacity: .75; }
+}

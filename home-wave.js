@@ -11,7 +11,7 @@ window.YLWave = function (host) {
   const ctx = cv.getContext('2d');
   const glow = document.createElement('canvas'), gctx = glow.getContext('2d');
   const img = new Image(); img.src = 'images/home-galaxy-approved.png';
-  let W = 0, H = 0, dpr = 1, stars = [], src = null, opacity = .72;
+  let W = 0, H = 0, dpr = 1, stars = [], src = null, opacity = .72, R = 150, R2 = 0, SIG2 = 0, band = [], lastTouch = -1e9;
   const ptr = { x: -1e4, y: -1e4, vx: 0, vy: 0, seen: false };
   const ac = new AbortController(), sig = { signal: ac.signal };   // everything stops when HOME is left
 
@@ -37,7 +37,8 @@ window.YLWave = function (host) {
     cv.style.height = boxH + 'px';
     W = cv.clientWidth; H = boxH; dpr = Math.min(devicePixelRatio || 1, 2);
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    opacity = mobile ? .45 : .72;
+    opacity = mobile ? .58 : .72;
+    R = mobile ? 85 : 150; R2 = R * R * 4; SIG2 = 2 * R * R * .45;
     const { w: iw, h: ih, data } = src, s = Math.max(W / iw, H / ih);
     const dw = iw * s, dh = ih * s, ox = (W - dw) * (mobile ? .62 : .5), oy = (H - dh) * (mobile ? .5 : .36);
     const ramp = (t, st) => { for (let i = 1; i < st.length; i++) if (t <= st[i][0]) { const [a0, v0] = st[i - 1], [a1, v1] = st[i]; return v0 + (v1 - v0) * (t - a0) / (a1 - a0); } return st[st.length - 1][1]; };
@@ -89,12 +90,21 @@ window.YLWave = function (host) {
       add(x, y, size, [Math.min(255, data[k] * .5 + 150), Math.min(255, data[k + 1] * .5 + 140), Math.min(255, data[k + 2] * .45 + 150)], Math.min(1, .5 + lum) * vi, false);
       n++;
     }
+    // the bright band's centre line (for the touch-screen star stream below)
+    band = [];
+    const cols = 18;
+    for (let c = 0; c <= cols; c++) {
+      const x0 = W * c / cols, x1 = x0 + W / cols; let sw = 0, sy = 0;
+      for (const st of stars) if (st.body && st.hx >= x0 && st.hx < x1) { sw += st.a; sy += st.hy * st.a; }
+      if (sw > 2) band.push([x0 + W / cols / 2, sy / sw]);
+    }
   }
 
   // Soft, elastic field: each star has a little mass, a spring to its home and damping.
   // The cursor gently parts the stars around it (smooth gaussian falloff) and its movement leaves a soft wake.
   // When the cursor leaves or stops, stars ease back home within about a second and then stay perfectly still.
   addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') lastTouch = performance.now();
     const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     if (ptr.seen) { ptr.vx = x - ptr.x; ptr.vy = y - ptr.y; } ptr.x = x; ptr.y = y; ptr.seen = true; ptr.on = 1;
   }, { passive: true, signal: ac.signal });
@@ -113,12 +123,26 @@ window.YLWave = function (host) {
     g.fillStyle = rg; g.fillRect(0, 0, 32, 32); sprites.set(key, sp); return sp;
   }
   // softer spring + more momentum: stars fly a little, then drift home
-  const K = .04, DAMP = .9, R = 150, R2 = R * R * 4, SIG2 = 2 * R * R * .45;   // spring, damping, reach
+  const K = .04, DAMP = .9;                                          // spring, damping (reach R is set per screen in build)
   let presence = 0, wvx = 0, wvy = 0;
+  // Touch screens have no hover, so a soft invisible "breeze" travels along the wave every few seconds
+  // and the stars stream around it the same way they do around a mouse. A real touch-drag takes over.
+  const ambient = matchMedia('(hover: none)').matches, PERIOD = 6500, TRAVEL = 4200;
+  let gx = 0, gy = 0;
+  function breeze(t) {
+    if (!ambient || band.length < 3 || reduce || performance.now() - lastTouch < 2500) return;
+    const ph = t % PERIOD;
+    if (ph > TRAVEL) { ptr.on = 0; return; }
+    const u = ph / TRAVEL, e = u * u * (3 - 2 * u), f = (1 - e) * (band.length - 1), i = Math.min(band.length - 2, f | 0), r = f - i;   // right → left, eased
+    const x = band[i][0] + (band[i + 1][0] - band[i][0]) * r, y = band[i][1] + (band[i + 1][1] - band[i][1]) * r + Math.sin(t * .003) * 18;
+    if (ph < 40) { gx = x; gy = y; }
+    ptr.vx = (x - gx) * 2.2; ptr.vy = (y - gy) * 2.2; ptr.x = gx = x; ptr.y = gy = y; ptr.on = 1;
+  }
   function frame(t) {
     if (!cv.isConnected) {                                              // HOME was left: stop for good
       ac.abort(); if (!document.querySelector('canvas.yl-wave')) delete document.documentElement.dataset.ylLiveWave; return;
     }
+    breeze(t);
     presence += ((ptr.on ? 1 : 0) - presence) * .12;                 // fades the cursor's influence in/out smoothly
     wvx += (ptr.vx - wvx) * .25; wvy += (ptr.vy - wvy) * .25;          // smoothed cursor velocity (wake)
     ptr.vx *= .6; ptr.vy *= .6;
