@@ -67,12 +67,15 @@
     }
     let spots = [];
 
+    const labelW = el => { const r = document.createRange(); r.selectNodeContents(el); return Math.ceil(r.getBoundingClientRect().width) || 96; };   // text width, not the block
     function layout() {
       const Wd = stage.clientWidth, mobile = Wd < 560;
-      const S = mobile ? Math.round(Math.min(46, Wd * .115)) : Wd < 900 ? 60 : 72;   // phones: core grows with the screen
+      const S = mobile ? Math.round(Math.min(38, Wd * .095)) : Wd < 900 ? 60 : 72;   // phones: core grows with the screen
       if (layout.S !== S) { const old = coreEl.querySelector('canvas'), cv = document.createElement('canvas'); old.replaceWith(cv); layout.S = S; layout.box = YLCore(cv, S); }
       const box = layout.box;
-      const cw = mobile ? Math.min(162, Math.floor(Wd * .42)) : Wd < 900 ? 187 : 206;   // 12/2: phone cards +50%, PC cards +20%
+      // 12/2: phone cards as big as fits beside the gem (pinwheel), PC cards +20%
+      const pad = mobile ? Math.max(0, Math.round(stage.getBoundingClientRect().left) - 10) : 0;   // phones: cards may use the page's side margin
+      const cw = mobile ? Math.min(160, Math.floor(Wd / 2 + pad - Math.max(S + 8, labelW(coreEl.querySelector('.yl-label')) / 2 + 6) - 6)) : Wd < 900 ? 187 : 206;
       cards.forEach(c => c.style.width = cw + 'px');
       const ch = cards[0].offsetHeight || cw * .85;
       const bob = 6, sc = 1.04, label = mobile ? 26 : 22;
@@ -84,15 +87,17 @@
         // 12/2: 앱·음악 a little higher, 홈페이지 up and to the right (not in a straight line under the core)
         // 12/2: phones show 4 works (만세력 hidden) as a 2×2 around the core; 홈페이지 takes the left-bottom place
         spots = [{ x: -half, y: -hh - 6 }, { x: half, y: -hh - 16 }, null, { x: half, y: hh - 4 }, { x: -half, y: hh + 6 }];
-        // 12/2: bigger cards reach over the gem sideways → keep the 2×2 but sit the rows just above / below the gem
-        if (half < gL + hw) { const up = gT + hh, dn = gB + hh;
-          spots = [{ x: -half, y: -up - 4 }, { x: half, y: -up - 14 }, null, { x: half, y: dn - 2 }, { x: -half, y: dn + 8 }]; }
+        // 12/2 (user's sketch): pinwheel — AI 영상 top-left, 앱 right of the gem (a little high),
+        // 홈페이지 left of the gem (a little low), 음악 bottom-right. Cards stagger and fill the screen, no empty middle.
+        const px = Wd / 2 + pad - cw / 2, u = ch * sc + 2 * bob + 10, k = u * .34;
+        spots = [{ x: -px, y: k - u - 8 }, { x: px, y: -k }, null, { x: px, y: u - k + 8 }, { x: -px, y: k }];
+        spots.fixed = true;
       }
       cards.forEach((c, i) => { c.hidden = !spots[i]; });
       // safety: nudge any spot that would touch the gem or another card straight down until it is clear
       const hitsGem = s => Math.abs(s.x) < gL + hw && s.y < gB + hh && s.y > -(gT + hh);
       const hitsCard = (s, i) => spots.some((o, j) => o && j < i && Math.abs(o.x - s.x) < 2 * hw && Math.abs(o.y - s.y) < 2 * hh);
-      spots.forEach((s, i) => { if (!s) return; let n = 0; while ((hitsGem(s) || hitsCard(s, i)) && n++ < 400) s.y += 2; });
+      if (!spots.fixed) spots.forEach((s, i) => { if (!s) return; let n = 0; while ((hitsGem(s) || hitsCard(s, i)) && n++ < 400) s.y += 2; });
       const shown = spots.filter(Boolean);
       const top = Math.min(-gT - 30, ...shown.map(s => s.y - hh)), bottom = Math.max(gB, ...shown.map(s => s.y + hh));
       const Hs = Math.ceil(bottom - top + 12), gemY = -top + 6;
