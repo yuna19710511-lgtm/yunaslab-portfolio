@@ -1,0 +1,35 @@
+<!DOCTYPE html><meta charset="utf-8"><title>enc</title>
+<script type="module">
+// frames/*.jpg + times.json → 30fps H.264 MP4 (WebCodecs + mp4-muxer)
+import { Muxer, ArrayBufferTarget } from './mp4-muxer.js';
+window.encode = async () => {
+  const times = await new Promise(r => { const s = document.createElement('script'); s.src = 'frames/times.js'; s.onload = () => r(window.TIMES); document.head.appendChild(s); });
+  const W = 1280, H = 720, FPS = 30, cfg = { codec: 'avc1.640028', width: W, height: H, bitrate: 9_000_000, framerate: FPS, avc: { format: 'avc' } };
+  const sup = await VideoEncoder.isConfigSupported(cfg); if (!sup.supported) return 'unsupported';
+  const target = new ArrayBufferTarget();
+  const muxer = new Muxer({ target, video: { codec: 'avc', width: W, height: H, frameRate: FPS }, fastStart: 'in-memory' });
+  let err = null;
+  const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => err = e });
+  enc.configure(cfg);
+  const cv = new OffscreenCanvas(W, H), cx = cv.getContext('2d');
+  const load = i => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = `frames/f${String(i).padStart(5, '0')}.jpg`; });
+  const t0 = times[0], dur = times.at(-1) - t0, N = Math.floor(dur * FPS);
+  let fi = 0, img = await load(0), cur = 0;
+  for (let n = 0; n < N; n++) {
+    const t = t0 + n / FPS;
+    while (fi + 1 < times.length && times[fi + 1] <= t) fi++;
+    if (fi !== cur) { img = await load(fi); cur = fi; }
+    cx.drawImage(img, 0, 0, W, H);
+    // 처음 0.5초 페이드인, 마지막 0.8초 페이드아웃
+    const a = Math.max(0, 1 - n / (FPS * .5), 1 - (N - 1 - n) / (FPS * .8)); if (a > 0) { cx.fillStyle = `rgba(10,18,32,${a})`; cx.fillRect(0, 0, W, H); }
+    const vf = new VideoFrame(cv, { timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(vf, { keyFrame: n % (FPS * 2) === 0 }); vf.close();
+    if (enc.encodeQueueSize > 20) await new Promise(r => setTimeout(r, 5));
+    if (err) return 'error ' + err;
+  }
+  await enc.flush(); muxer.finalize();
+  window.OUT = new Uint8Array(target.buffer); return `ok ${N} frames ${(N / FPS).toFixed(1)}s ${(window.OUT.length / 1e6).toFixed(1)}MB`;
+};
+window.chunk = (i, size) => { const a = window.OUT.subarray(i, i + size); let s = ''; for (let k = 0; k < a.length; k += 8192) s += String.fromCharCode.apply(null, a.subarray(k, k + 8192)); return btoa(s); };
+window.READY = true;
+</script>

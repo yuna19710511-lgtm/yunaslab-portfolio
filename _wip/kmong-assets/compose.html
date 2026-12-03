@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>크몽 이미지 만들기 — AI 재단노트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+/* 크몽 대표 이미지(652×489, 4:3)와 상세 이미지(가로 860)를 그려서 DPR 2로 찍는 판. 이미지 원본은 src/ (랜딩 화면 캡처) */
+:root { --bg: #0a1220; --ink: #eef3fb; --muted: #93a3bb; --cyan: #5ee1ff; --wood: #e6cfa8; --line: rgba(140,180,230,.16); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #333; font-family: "Pretendard Variable", Pretendard, sans-serif; color: var(--ink); word-break: keep-all; padding: 20px; display: grid; gap: 20px; justify-content: start; }
+.card { background: radial-gradient(ellipse at 70% 0%, rgba(40,80,140,.35), transparent 60%), radial-gradient(ellipse at 0% 100%, rgba(90,50,150,.2), transparent 55%), var(--bg); position: relative; overflow: hidden; }
+.eyebrow { font-size: 13px; letter-spacing: .26em; color: var(--cyan); font-weight: 800; }
+.grad { background: linear-gradient(90deg, #f1dcb4, #9fe8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.chip { display: inline-block; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 800; background: rgba(94,225,255,.12); border: 1px solid rgba(94,225,255,.4); color: #dff8ff; }
+.note { font-size: 13px; color: var(--muted); }
+.note b { color: #ffd866; }
+
+/* 대표 이미지 */
+#c0 { width: 652px; height: 489px; }
+#c0 .shot { position: absolute; inset: 0; background: url(src/hero.png) no-repeat; background-size: 190% auto; background-position: 96% 42%; }
+#c0::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 30%, rgba(10,18,32,.75) 55%, transparent 80%); }
+#c0 .txt { position: absolute; left: 36px; top: 0; bottom: 0; z-index: 1; display: flex; flex-direction: column; justify-content: center; width: 380px; }
+#c0 h1 { font-size: 40px; line-height: 1.18; letter-spacing: -.045em; margin: 14px 0 18px; font-weight: 800; }
+#c0 .chips { display: grid; gap: 8px; justify-items: start; }
+#c0 .sub { margin-top: 18px; font-size: 14.5px; color: #c4d2e6; font-weight: 600; }
+#c0 .brand { position: absolute; right: 22px; bottom: 18px; z-index: 1; font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+#c0 .brand i { width: 18px; height: 18px; border-radius: 5px; background: linear-gradient(135deg, var(--wood) 0 50%, var(--cyan) 50%); }
+
+/* 상세 이미지 */
+.d { width: 860px; padding: 64px 56px 60px; }
+.d h2 { font-size: 40px; line-height: 1.22; letter-spacing: -.04em; margin: 14px 0 14px; font-weight: 800; }
+.d .lead { font-size: 18px; color: #c4d2e6; line-height: 1.65; margin-bottom: 30px; }
+.d .img { width: 100%; border-radius: 18px; display: block; border: 1px solid var(--line); }
+.pts { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
+.pts li { padding: 18px 16px; border-radius: 14px; background: rgba(94,225,255,.06); border: 1px solid var(--line); font-size: 15px; line-height: 1.55; color: #d7e2f2; }
+.pts li b { display: block; font-size: 16.5px; color: #fff; margin-bottom: 6px; }
+.d .note { margin-top: 18px; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid4 figure { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #0b1424; }
+.grid4 .ph { height: 250px; background-repeat: no-repeat; background-size: 168% auto; background-position: 92% 48%; }
+.grid4 figcaption { padding: 14px 16px; font-size: 15px; color: #d7e2f2; }
+.grid4 figcaption b { color: var(--cyan); margin-right: 8px; }
+.res { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.res div { padding: 22px 18px; border-radius: 16px; background: linear-gradient(160deg, rgba(20,40,70,.75), rgba(13,22,38,.9)); border: 1px solid rgba(94,225,255,.2); }
+.res span { font-size: 28px; }
+.res h3 { font-size: 18px; margin: 12px 0 6px; letter-spacing: -.02em; }
+.res p { font-size: 14.5px; color: var(--muted); line-height: 1.55; }
+.who { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.who span { padding: 12px 18px; border-radius: 12px; background: rgba(230,207,168,.12); border: 1px solid rgba(230,207,168,.35); color: var(--wood); font-weight: 800; font-size: 16px; }
+.end { margin-top: 36px; padding-top: 26px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+.end .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; }
+.end .brand i { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, var(--wood) 0 50%, var(--cyan) 50%); }
+.end small { color: var(--muted); font-weight: 600; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<!-- 대표 이미지 -->
+<section class="card" id="c0">
+  <div class="shot"></div>
+  <div class="txt">
+    <p class="eyebrow">AI 재단노트</p>
+    <h1>손으로 쓴 도면도,<br>말 한마디도<br><span class="grad">AI가 알아듣는<br>재단 계산</span></h1>
+    <div class="chips"><span class="chip">📷 도면 사진 AI 인식</span><span class="chip">🎤 말로 부품 입력 · 수정</span></div>
+    <p class="sub">원장 배치 · 재단 도면 · 재단 횟수 · 재단비까지 한 번에</p>
+  </div>
+  <div class="brand"><i></i>AI 재단노트</div>
+</section>
+
+<!-- 상세 1: 사진 -->
+<section class="card d" id="c1">
+  <p class="eyebrow">01 · 사진 한 장</p>
+  <h2>현장에서 손으로 쓴 도면,<br><span class="grad">사진만 찍으세요.</span></h2>
+  <p class="lead">종이에 쓴 숫자와 메모를 AI가 읽어서 부품 목록으로 바꿔요.<br>타이핑할 필요가 없어요.</p>
+  <img class="img" src="src/photo.png" alt="">
+  <ul class="pts">
+    <li><b>📷 손글씨 그대로</b>현장 종이 도면을 찍기만 하면 부품·두께·치수·수량을 읽어요.</li>
+    <li><b>🟨 애매하면 노란색</b>알아보기 어려운 숫자는 노란색으로 표시해 도면과 비교해요.</li>
+    <li><b>✏️ 눌러서 고치기</b>숫자를 눌러 바로 고칠 수 있어요.</li>
+  </ul>
+  <p class="note">※ 도면 사진 AI 읽기는 <b>프리미엄 이용권</b>에서 쓸 수 있어요.</p>
+</section>
+
+<!-- 상세 2: 말 -->
+<section class="card d" id="c2">
+  <p class="eyebrow">02 · 말 한마디</p>
+  <h2>손이 바쁠 땐<br><span class="grad">말로 불러 주세요.</span></h2>
+  <p class="lead">두께, 가로, 세로, 수량을 말하면 한 칸씩 채워져요.<br>틀린 건 "2번 수량 8개로"처럼 말로 고치면 돼요.</p>
+  <img class="img" src="src/voice.png" alt="">
+  <ul class="pts">
+    <li><b>🎤 말로 넣기</b>"18T, 720에 560 두 장" 하고 말하면 부품이 들어가요.</li>
+    <li><b>💬 말로 고치기</b>"2번 수량 8개로" 한마디면 그 줄만 바뀌어요.</li>
+    <li><b>🧤 장갑 낀 손도 OK</b>현장에서 화면을 일일이 누르지 않아도 돼요.</li>
+  </ul>
+</section>
+
+<!-- 상세 3: 배치~조립 -->
+<section class="card d" id="c3">
+  <p class="eyebrow">03 · 자동 계산</p>
+  <h2>부품만 들어가면<br><span class="grad">배치부터 재단까지 자동.</span></h2>
+  <p class="lead">원장을 가장 적게 쓰도록 배치하고, 어디를 몇 번 자르는지 재단 도면으로 보여줘요.</p>
+  <div class="grid4">
+    <figure><div class="ph" style="background-image:url(src/sim.2.png)"></div><figcaption><b>①</b>원장 위에 부품 자동 배치</figcaption></figure>
+    <figure><div class="ph" style="background-image:url(src/sim.45.png)"></div><figcaption><b>②</b>재단선과 재단 횟수 계산</figcaption></figure>
+    <figure><div class="ph" style="background-image:url(src/sim.6.png)"></div><figcaption><b>③</b>쓰는 부품과 자투리 구분</figcaption></figure>
+    <figure><div class="ph" style="background-image:url(src/sim.97.png)"></div><figcaption><b>④</b>계산 그대로 가구 완성</figcaption></figure>
+  </div>
+</section>
+
+<!-- 상세 4: 결과 + 대상 -->
+<section class="card d" id="c4">
+  <p class="eyebrow">04 · 한 번에 나오는 결과</p>
+  <h2>계산은 앱이,<br><span class="grad">일은 현장에서.</span></h2>
+  <p class="lead">부품을 넣으면 필요한 결과가 한 화면에 정리돼요.</p>
+  <div class="res">
+    <div><span>🪵</span><h3>원장 장수</h3><p>원장 규격별로 몇 장 필요한지</p></div>
+    <div><span>📐</span><h3>재단 도면</h3><p>부품 배치와 자투리를 그림으로</p></div>
+    <div><span>✂️</span><h3>재단 횟수 · 재단비</h3><p>몇 번 자르는지, 재단비 내역까지</p></div>
+    <div><span>🖨️</span><h3>PDF · 이미지 · 인쇄</h3><p>손님께 보내고 현장에 붙이고</p></div>
+    <div><span>📱</span><h3>폰 + PC</h3><p>작업은 저장돼서 어느 기기든 이어서</p></div>
+    <div><span>🗂️</span><h3>작업 목록</h3><p>지난 작업을 다시 열어 고치기</p></div>
+  </div>
+  <div class="who"><span>재단소</span><span>가구 공방</span><span>인테리어 현장</span><span>목공 · 목수</span><span>DIY</span></div>
+  <div class="end"><div class="brand"><i></i>AI 재단노트</div><small>손으로 쓴 도면도, 말 한마디도 알아듣는 재단 계획 앱</small></div>
+</section>
+</body>
+</html>
