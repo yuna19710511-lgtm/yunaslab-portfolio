@@ -115,24 +115,49 @@ function galleryCard(item,i,path,total){
  // Gallery image uses no numbered badge or sequence indicator.
  return `<a class="work-card gallery-work-card" href="${href}" aria-label="${esc(title)} 작품 보기"><figure>${img(item.image,title+' 대표 이미지')}<span class="gallery-open" aria-hidden="true">↗</span></figure><div class="body"><div><small>${esc(item.tag||'PROJECT')}</small><strong>${esc(title)}</strong><p>${esc(item.text||'')}</p></div></div></a>`;
 }
-function home(){
- const main=`<section class="home-featured"><div class="home-hero-copy"><div class="eyebrow">YUNASLAB / 2026</div><div class="home-script-title" aria-label="Creative Portfolio">Creative Portfolio</div><h1>AI로 기획하고,<br>만들고, <em>연결합니다.</em></h1><p>아이디어를 실제 콘텐츠와 서비스로 옮기는 작업들을 모았습니다.</p><div class="home-actions"><a href="${route('works')}" class="primary-button">WORKS 살펴보기 →</a><a href="${route('about')}" class="secondary-button">ABOUT 보기</a></div></div><div class="section-head"><h2>FEATURED WORKS</h2><a class="text-link" href="${route('works')}">전체 작품 보기 →</a></div><div class="card-grid home-cards">${[CAT[0],CAT[1]].map((item,i)=>card(item,i,'works/'+item.id)).join('')}<a href="${route('works')}" class="work-card more-card" aria-label="전체 작품 더보기"><div class="more-icon" aria-hidden="true">▷</div><strong>MORE</strong><span>더 많은 작업 보기 →</span></a></div></section>`;
- return `<div class="page home-page">${inStage(main,'home').replace('class="stage-layout"','class="stage-layout home-stage"')}</div>`;
-}
+/* 12/3 ABOUT v2 — 검정·은빛. 인스타 레퍼런스: 행거 명찰(진자 물리) + 텍스트 마스킹(글자 속 이미지) + 레일에 걸린 CAPABILITY 카드.
+   움직임은 about-lab.js, 스타일은 home-lab.css 아래쪽 .ab-* */
+const ABOUT_WORKS=[
+ ['AI 영상 제작','AI VIDEO','기획부터 생성·편집까지, AI로 만드는 영상','images/cover_video.webp','works/video'],
+ ['앱·프로그램 제작','WORKFLOW / APP','일을 줄여 주는 웹앱과 업무 도구','images/cover_apps.webp','works/apps'],
+ ['AI 음악 감상실','AI MUSIC ROOM','AI로 만든 음악을 듣는 작은 감상실','images/cover_music.webp','music'],
+ ['홈페이지 제작','WEBSITE','브랜드를 담은 반응형 홈페이지','images/cover_web.webp','works/web/sdhaus'],
+ ['만세력','FOUR PILLARS','생년월일로 보는 사주 만세력 앱','images/thumbnail_04_manse.webp','works/manse/app'],
+];
 function about(){
- return `<div class="page"><div class="about-banner"><div class="section-overline">02 / ABOUT</div><h1 class="page-title">아이디어를 현실로,<br>배움을 결과물로.</h1><div class="about-name">손유나 · Sohn Yuna</div><p class="about-intro">AI와 디지털 도구를 배우고, 기획한 것을 직접 만들며, 실제로 활용할 수 있는 결과물로 연결합니다.<span class="about-break">영상 콘텐츠부터 웹서비스와 업무 도구까지 다양한 형태의 작업을 이어가고 있습니다.</span></p></div>
- ${inStage(`<div class="cap-grid">${CAPABILITIES.map(([title,text],i)=>`<article class="cap-card"><span class="cap-number">0${i+1} / CAPABILITY</span><h3>${esc(title)}</h3><p>${esc(text)}</p></article>`).join('')}</div><div class="about-notes"><div><h3>LEARNING</h3><p>세종사이버대학교 AI 실무활용학과에서 공부하며,<span class="about-break">다양한 프로젝트로 학습 내용을 적용하고 있습니다.</span></p></div><div><h3>BACKGROUND</h3><p>동국대학교 졸업<span class="about-break">새로운 도구를 배워 실제 작업에 활용하는 과정을 이어가고 있습니다.</span></p></div></div>`,'about')}</div>`;
+ const caps=CAPABILITIES.map(([title,text],i)=>`<div class="ab-hang"><span class="ab-hook" aria-hidden="true"></span><article class="ab-card"><span class="ab-card-n">0${i+1}</span><h3>${esc(title)}</h3><p>${esc(text)}</p></article></div>`);
+ const masks=ABOUT_WORKS.map(w=>w[3]);
+ return `<div class="page about-ed"><div class="ab-wrap">
+ <section class="ab-hero">
+  <div class="ab-badge-zone"><div class="ab-swing"><div class="ab-strap" aria-hidden="true"><span>YUNASLAB · YUNASLAB · YUNASLAB · YUNASLAB · YUNASLAB ·</span></div><div class="ab-clip" aria-hidden="true"></div>
+   <div class="ab-badge" role="img" aria-label="손유나 명찰"><span class="ab-hole" aria-hidden="true"></span><div class="ab-badge-top"><img src="favicon.svg?v=2" alt=""><span>YUNASLAB<br><b>ID · 2026</b></span></div>
+    <strong>손유나</strong><em>Sohn Yuna</em><small>AI 실무활용 · CREATIVE</small><div class="ab-bars" aria-hidden="true"></div><span class="ab-drag" aria-hidden="true">DRAG ME</span></div></div></div>
+  <div class="ab-intro-zone"><div class="ab-eyebrow">02 / ABOUT</div>
+   <h1 class="ab-mask" aria-label="Sohn Yuna" data-imgs="${masks.join('|')}"><span class="ab-mask-l on" aria-hidden="true">SOHN<br>YUNA</span><span class="ab-mask-l" aria-hidden="true">SOHN<br>YUNA</span></h1>
+   <div class="ab-script">Creative Portfolio</div>
+   <p class="ab-statement">아이디어를 현실로, <em>배움을 결과물로.</em></p>
+   <p class="ab-lead">AI로 기획하고, 만들고, 연결합니다.</p>
+   <p class="ab-text">AI와 디지털 도구를 배우고, 기획한 것을 직접 만들며, 실제로 활용할 수 있는 결과물로 연결합니다. 영상 콘텐츠부터 웹서비스와 업무 도구까지 다양한 형태의 작업을 이어가고 있습니다. 아이디어를 실제 콘텐츠와 서비스로 옮기는 작업들을 모았습니다.</p></div>
+ </section>
+ <section class="ab-sec"><div class="ab-head"><h2>CAPABILITY</h2><span>카드를 건드려 보세요</span></div><div class="ab-rail">${[caps.slice(0,2),caps.slice(2)].map(g=>`<div class="ab-railg"><div class="ab-bar" aria-hidden="true"></div><div class="ab-hangers">${g.join('')}</div></div>`).join('')}</div></section>
+ <section class="ab-sec ab-notes"><div><h2>LEARNING</h2><p>세종사이버대학교 AI 실무활용학과에서 공부하며, 다양한 프로젝트로 학습 내용을 적용하고 있습니다.</p></div><div><h2>BACKGROUND</h2><p>동국대학교 졸업. 새로운 도구를 배워 실제 작업에 활용하는 과정을 이어가고 있습니다.</p></div></section>
+ <div class="ab-cta"><a href="${route('works')}">WORKS 살펴보기 →</a><a href="${route('home')}">AI LAB으로 돌아가기</a></div>
+ </div></div>`;
+}
+/* 12/3 새 HOME: AI Lab 히어로 (파티클 포털 + 떠다니는 큐브 코어 + 다이얼). 그리기는 home-lab.js */
+function home(){
+ return `<div class="page lab-home"><section class="lab-hero" aria-label="YUNASLAB AI Lab"><div class="lab-canvas" aria-hidden="true"></div><div class="lab-copy"><div class="lab-eyebrow">YUNASLAB · AI CREATIVE LAB</div><h1 class="lab-title">YUNAS<span>LAB</span></h1><p class="lab-sub">AI로 기획하고, 만들고, 연결합니다.</p><a class="lab-about" href="${route('about')}">ABOUT →</a></div><div class="lab-control"><div class="lab-panel" aria-live="polite"><span class="lab-tag"></span><strong class="lab-name"></strong><p class="lab-desc"></p><a class="lab-open" href="${route('works')}">열어보기 →</a></div><div class="lab-dial" role="slider" tabindex="0" aria-label="작업 고르기 다이얼"><svg viewBox="0 0 200 200" aria-hidden="true"></svg><span class="lab-dial-hint">DRAG</span></div></div></section></div>`;
 }
 /* WORKS 상위 카테고리: 이미지 없는 컬러 블록 카드 (HOME 대표 카드는 card() 그대로) */
 function categoryCard(item,i){
  const href=route(item.id==='manse'?'works/manse/app':item.id==='recipe'?'works/recipe/app':item.id==='web'?'works/web/sdhaus':'works/'+item.id);
  return `<a class="work-card category-block category-tone-${item.id}" href="${href}" aria-label="${esc(item.title)} 보기"><div class="body"><div><small>${esc(item.tag||'PROJECT')}</small><strong>${esc(item.title)}</strong><p>${esc(item.text||'')}</p></div><span class="round-arrow" aria-hidden="true">→</span></div><span class="blk-no" aria-hidden="true">${String(i+1).padStart(2,'0')}</span></a>`;
 }
+/* 12/3 WORKS — ABOUT에 있던 WHAT I MAKE 목록으로 교체 (흑백 썸네일 → 마우스 올리면 색). 스타일은 home-lab.css .ab-* */
 function works(){
- const tags=[['all','전체'],['video','AI 영상'],['apps','앱·프로그램'],['web','홈페이지'],['manse','만세력'],['recipe','요리 앱']];
- const chips=`<div class="filter-row" role="group" aria-label="작품 분야 필터">${tags.map(([id,title])=>`<button class="filter-chip ${currentFilter===id?'selected':''}" type="button" data-filter="${id}" aria-pressed="${currentFilter===id}">${esc(title)}</button>`).join('')}</div>`;
- const filtered=currentFilter==='all'?CAT:CAT.filter(x=>x.id===currentFilter);
- return `<div class="page"><header class="stage-heading"><div class="section-overline">03 / WORKS</div><h1>WORKS</h1><p class="lead">작업 분야를 선택하면 해당 분야의 개별 작품을 볼 수 있습니다.</p></header>${inStage(`${chips}<div class="card-grid" id="works-gallery">${filtered.map(x=>categoryCard(x,CAT.indexOf(x))).join('')}</div>`,'works')}</div>`;
+ const href=x=>route(x.id==='manse'?'works/manse/app':x.id==='recipe'?'works/recipe/app':x.id==='web'?'works/web/sdhaus':'works/'+x.id);
+ const rows=CAT.map((x,i)=>`<a class="ab-work" href="${href(x)}" aria-label="${esc(x.title)} 보기"><span class="ab-n">0${i+1}</span><span class="ab-wt"><strong>${esc(x.title)}</strong><small>${esc(x.tag||'PROJECT')}</small></span><span class="ab-wd">${esc(x.text||'')}</span><span class="ab-thumb"><img src="${IMG+encodeURIComponent(x.image)}" alt="" loading="lazy"></span><span class="ab-arrow" aria-hidden="true">→</span></a>`).join('');
+ return `<div class="page about-ed works-ed"><div class="ab-wrap"><header class="wk-head"><div class="ab-eyebrow">03 / WORKS</div><h1 class="wk-title">WHAT I MAKE</h1><p class="ab-text">작업 분야를 선택하면 해당 분야의 개별 작품을 볼 수 있습니다.</p></header><div class="ab-works">${rows}</div><div class="ab-cta"><a href="${route('music')}">AI 음악 감상실 →</a><a href="${route('about')}">ABOUT 보기</a></div></div></div>`;
 }
 function categoryPage(id){
  const c=CAT.find(x=>x.id===id);if(!c)return notFound();
@@ -180,8 +205,13 @@ function appDetail(kind,id){
  if(!title)return notFound();
  return `<div class="page detail-page">${back(backPath,backTitle)}<header class="detail-top"><div class="section-overline">03 / WORKS · ${esc(tag)}</div><h1>${esc(title)}</h1></header><div class="app-detail ${kind==='manse'||kind==='recipe'?'equal-panels':''}"><div class="app-preview">${img(preview,title+' 승인된 실제 화면')}</div><div class="app-description"><div class="eyebrow">PROJECT OVERVIEW</div><h2>${esc(title)}</h2><p>${esc(description)}</p>${url?ext(url,kind==='manse'?'새 만세력 실행하기':'실제 서비스 열기'):`<div class="meta-row"><span class="meta-tag">${esc(status||'외부 실행 링크 미제공')}</span></div>`}<p class="small-note">${url?'새 탭에서 실제 사이트 또는 프로그램이 열립니다.':'공개된 실행 주소가 확인되기 전에는 작동하지 않는 링크를 만들지 않습니다.'}</p>${back(backPath,backTitle)}</div></div></div>`;
 }
+/* 12/3 TOOLS — 검정·은빛. 큰 TOOLKIT 제목 + 도구 이름이 흐르는 띠 + 분야별 줄(마우스 올리면 도구 버튼이 밝아짐). 스타일 home-lab.css .tl-* */
 function tools(){
- return `<div class="page"><header class="stage-heading"><div class="section-overline">05 / TOOLS</div><h1>TOOLS</h1><p class="lead">작업에 활용하고 배우는 도구들을 분야별로 정리했습니다.</p></header>${inStage(`<div class="tool-groups">${TOOLS.map(([title,...list])=>`<section class="tool-group"><h2>${esc(title)}</h2><div class="tool-tags">${list.map(x=>`<a class="tool-tag" href="${esc(TOOL_URLS[x])}" target="_blank" rel="noopener noreferrer" title="${esc(x)} 공식 사이트 열기">${esc(x)} <span class="tool-out" aria-hidden="true">↗</span></a>`).join('')}</div></section>`).join('')}</div>`,'tools')}</div>`;
+ const all=TOOLS.flatMap(([,...l])=>l), band=all.map(x=>`<span>${esc(x)}</span><i>✦</i>`).join('');
+ const rows=TOOLS.map(([title,...list],i)=>`<section class="tl-row"><span class="ab-n">0${i+1}</span><h2>${esc(title)}<small>${list.length} TOOLS</small></h2><div class="tl-tags">${list.map(x=>`<a class="tl-tag" href="${esc(TOOL_URLS[x])}" target="_blank" rel="noopener noreferrer" title="${esc(x)} 공식 사이트 열기">${esc(x)}<span aria-hidden="true">↗</span></a>`).join('')}</div></section>`).join('');
+ return `<div class="page about-ed tools-ed"><div class="ab-wrap"><header class="wk-head"><div class="ab-eyebrow">05 / TOOLS</div><h1 class="wk-title">TOOLKIT</h1><p class="ab-text">작업에 활용하고 배우는 도구들을 분야별로 정리했습니다. <b>${all.length}</b>개의 도구로 기획하고, 만들고, 연결합니다.</p></header></div>
+ <div class="tl-band" aria-hidden="true"><div class="tl-track">${band}${band}</div></div>
+ <div class="ab-wrap"><div class="tl-list">${rows}</div><div class="ab-cta"><a href="${route('works')}">WORKS 살펴보기 →</a><a href="${route('home')}">AI LAB으로 돌아가기</a></div></div></div>`;
 }
 function notFound(){return `<div class="page detail-page"><h1>페이지를 찾을 수 없습니다.</h1><p>주소를 확인하거나 WORKS 목록으로 이동해 주세요.</p><a href="${route('works')}" class="primary-button">WORKS로 돌아가기 →</a></div>`}
 function render(){
