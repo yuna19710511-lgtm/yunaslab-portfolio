@@ -8,8 +8,8 @@ const BEYOND_THUMB_FALLBACK='data:image/webp;base64,UklGRqQsAABXRUJQVlA4IJgsAADQ
 const VID=''; /* 영상은 저장소 최상위에 있음 (밀레니엄만 videos/) */
 const external={
   hanok:'https://www.youtube.com/@KoreanHanokKitchen',
-  /* 재단노트는 이용권 판매 앱 → 앱 주소는 넣지 않고 크몽 상품 페이지로만 연결 (12/3 사용자 결정: 화면에 '판매 중'·'크몽' 문구는 쓰지 않고 '자세한 내용 확인하기'로만). Google Play 승인되면 버튼 추가 */
-  cuttingShop:'https://kmong.com/gig/879458',
+  /* 재단노트는 이용권 판매 앱 → 앱 주소는 넣지 않음. 12/3: 크몽 대신 재단노트 소개 랜딩페이지로 연결(랜딩의 '이용권 받기'가 크몽으로 감) (12/3 사용자 결정: 화면에 '판매 중'·'크몽' 문구는 쓰지 않고 '자세한 내용 확인하기'로만). Google Play 승인되면 버튼 추가 */
+  cuttingShop:'https://yuna19710511-lgtm.github.io/jaedannote-landing/',
   youtube:'https://youtube-analyzer-kr.netlify.app/',
   qr:'https://qr-maker-kr.netlify.app/',
   moviemind:'https://moviemind-ai-ai-movie-curator-632730400153.us-west1.run.app/',
