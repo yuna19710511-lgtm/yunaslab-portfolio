@@ -223,7 +223,7 @@
     const hueOf = hex => { const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
       if (!d) return 0; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
     function placeGem() {
-      const W = hero.clientWidth, H = hero.clientHeight, S = Math.round(W < 720 ? Math.min(66, W * .17) : Math.min(104, H * .125));
+      const W = hero.clientWidth, H = hero.clientHeight, S = Math.round(W < 720 ? Math.min(46, W * .12) : Math.min(104, H * .125));
       if (S !== gemS && window.YLCore) { const old = tiltEl.querySelector('canvas'), cv = document.createElement('canvas'); old.replaceWith(cv); gemS = S; YLCore(cv, S); }
       const [ax, ay] = scene ? scene.anchor() : [W / 2, H * (W < 720 ? .5 : .43)];
       const CW = Math.round(S * 2.9), CH = Math.round(S * 3.05);
