@@ -1,0 +1,263 @@
+<!DOCTYPE html><meta charset="utf-8"><title>enc-short v2</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&display=swap">
+<!-- 일잘툴 쇼츠 v2 (12/4): 검정·오프화이트·은빛 + 레이저 주황 하나. 0.5초 박자 컷 편집.
+     컷 종류: type(글자가 쾅) · mask(글자 속 영상) · phone(폰 목업 + 확대) · full(3D 전체 화면) · outro
+     녹화 화면은 푸른 계열만 색을 빼서(남색→검정, 하늘색→은빛) 나무색·주황·노랑만 남김.
+     실행: node K:/clade/tools/enc.mjs "http://localhost:8768/enc-short.html?s=photo" <out.mp4>  (localhost 서버 필수)
+     미리보기: ?s=photo&t=3.2  /  여러 장면 한 장에: ?s=photo&sheet=0.2,0.7,1.4,... -->
+<body style="margin:0;background:#000"><canvas id="pv" width="1080" height="1920" style="height:100vh"></canvas>
+<script type="module">
+import { Muxer, ArrayBufferTarget } from './mp4-muxer.js';
+const BLACK = '#0b0b0c', PAPER = '#e9e7e1', INK = '#111111', WHITE = '#f4f3ef', ORANGE = '#ff5a1f', GREY = '#8a8a86';
+const KR = '"Pretendard Variable", Pretendard, sans-serif', SERIF = '"Cormorant Garamond", serif';
+const L = (t, c, s = 140) => ({ t, c, s });
+const SHORTS = {
+  // ai = 힉스필드 AI 영상 컷(rec/<clip>/ 프레임). 시작에 시선 잡기 + 끝에 완성 컷
+  photo: { no: '01', clips: ['ai1_photo'], shots: [
+    { k: 'ai', d: 1.6, clip: 'ai1_photo', src: [.1, 1.4], z: [1, 1.08], lines: [L('손으로 쓴 도면,', WHITE, 118), L('찍기만 하세요', ORANGE, 118)] },
+    { k: 'mask', d: .75, word: '찰칵', src: [.3, .6], focus: 'photo', flash: true },
+    { k: 'phone', d: 3.25, src: [0, 1.4], cams: [[0, 'photo', 1.15], [.6, 'photo', 1.6], [1.25, 'result', 1.85], [2.25, 'rows', 2.3]], caps: [[0, 'AI가 손글씨를 읽고', BLACK, 1560], [1.25, '부품표로 자동 변환']] },
+    { k: 'phone', d: 1.5, src: [5.0, .3], cams: [[0, 'warn', 2.1]], caps: [[0, '애매한 숫자는 노란색으로', ORANGE]] },
+    { k: 'ai', d: 1.25, clip: 'ai1_photo', src: [2.6, 1.1], z: [1.04, 1.12], lines: [L('재단표, 끝.', WHITE, 150)], flash: true },
+    { k: 'outro', d: 2.5 },
+  ] },
+  voice: { no: '02', clips: ['ai2_phone'], shots: [
+    { k: 'ai', d: 1.6, clip: 'ai2_phone', src: [.6, 1.5], z: [1, 1.08], lines: [L('치수 입력,', WHITE, 130), L('말로 하세요', ORANGE, 130)] },
+    { k: 'wave', d: .75, word: '말로', flash: true },
+    { k: 'phone', d: 3.25, src: [0, 1.45], cams: [[0, 'speech', 1.5], [1.0, 'speech', 2.0], [1.75, 'result', 1.8], [2.5, 'result', 2.2]], caps: [[0, '“720에 560 두 장”', BLACK, 330], [1.75, '한 줄씩 자동 입력']] },
+    { k: 'type', d: .5, bg: BLACK, lines: [L('틀렸다면?', WHITE, 150)] },
+    { k: 'phone', d: 1.75, src: [6.1, 1], cams: [[0, 'speech', 1.8], [1.0, 'row2', 1.9]], caps: [[0, '“2번 수량 8개로”', ORANGE, 330], [1.0, '2개 → 8개, 바로 수정', ORANGE, 330]] },
+    { k: 'ai', d: 1.1, clip: 'ai2_phone', src: [3.0, .9], z: [1.04, 1.1], lines: [L('부품 입력, 끝.', WHITE, 140)], flash: true },
+    { k: 'outro', d: 2.5 },
+  ] },
+  sim: { no: '03', clips: ['ai3_fall'], shots: [
+    { k: 'ai', d: 1.75, clip: 'ai3_fall', src: [0, 1.3], z: [1, 1.08], lines: [L('합판 한 장이', WHITE, 140)] },
+    { k: 'type', d: .6, bg: ORANGE, lines: [L('책장이', INK, 170), L('되기까지.', INK, 170)] },
+    { k: 'full', d: 1.6, src: [1.5, 2.0], z: [1, 1.08], cap: ['01', '원장 2440×1220'] },
+    { k: 'full', d: 1.25, src: [4.7, 2.0], z: [1.14, 1.2], cap: ['02', '부품 6개 자동 배치'] },
+    { k: 'full', d: 1.5, src: [7.2, 1.8], z: [1.05, 1.14], cap: ['03', '재단선 9번 · 재단비 계산'] },
+    { k: 'full', d: 1.75, src: [10, 2.6], z: [1.0, 1.06], cap: ['04', '자투리 표시 → 조립'] },
+    { k: 'ai', d: 1.25, clip: 'ai3_fall', src: [2.7, 1.05], z: [1.04, 1.1], lines: [L('책장 완성.', WHITE, 150)], flash: true },
+    { k: 'outro', d: 2.5 },
+  ] },
+};
+const q = new URLSearchParams(location.search), KEY = q.get('s') || 'photo', S = SHORTS[KEY];
+const W = 1080, H = 1920, FPS = 30;
+let acc = 0; S.shots.forEach(s => { s.at = acc; acc += s.d; }); const TOTAL = acc;
+await new Promise(r => { const s = document.createElement('script'); s.src = `rec/${KEY}/times.js`; s.onload = r; document.head.appendChild(s); });
+const TIMES = window.TIMES, LAY = window.LAYOUT;
+for (const c of S.clips || []) await new Promise(r => { const s = document.createElement('script'); s.src = `rec/${c}/times.js`; s.onload = r; document.head.appendChild(s); });
+await Promise.all([...[900, 800, 600].map(w => document.fonts.load(`${w} 60px "Pretendard Variable"`)), document.fonts.load(`italic 600 60px "Cormorant Garamond"`)]);
+
+const clamp = x => Math.max(0, Math.min(1, x)), expo = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t), cub = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const rr = (cx, x, y, w, h, r) => { cx.beginPath(); cx.roundRect(x, y, w, h, r); };
+
+// ---------- 녹화 프레임: 불러와서 색 보정(푸른 계열 → 무채색) ----------
+const SRC = new OffscreenCanvas(LAY.W, LAY.H), sx = SRC.getContext('2d', { willReadFrequently: true });
+let curIdx = -1;
+const idxAt = t => { let i = 0; while (i + 1 < TIMES.length && TIMES[i + 1] - TIMES[0] <= t) i++; return i; };
+const load = i => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = `rec/${KEY}/f${String(i).padStart(5, '0')}.jpg`; });
+async function source(t) {
+  const i = idxAt(Math.max(0, t)); if (i === curIdx) return SRC; curIdx = i;
+  sx.drawImage(await load(i), 0, 0, LAY.W, LAY.H);
+  const im = sx.getImageData(0, 0, LAY.W, LAY.H), d = im.data;
+  for (let p = 0; p < d.length; p += 4) { const r = d[p], g = d[p + 1], b = d[p + 2];
+    if (b > r) { const l = .299 * r + .587 * g + .114 * b, k = Math.min(1, (b - r) / 50) * .92;
+      d[p] = r + (l - r) * k; d[p + 1] = g + (l - g) * k; d[p + 2] = b + (l - b) * k; } }
+  sx.putImageData(im, 0, 0); return SRC;
+}
+
+// ---------- 공통 ----------
+function labels(cx, dark) {   // 위쪽 작은 에디토리얼 표시
+  cx.save(); cx.fillStyle = dark ? 'rgba(244,243,239,.75)' : 'rgba(17,17,17,.7)';
+  cx.font = `italic 600 40px ${SERIF}`; cx.textAlign = 'left'; cx.fillText('AI Jaedan Note', 64, 150);
+  cx.textAlign = 'right'; cx.fillText(`No. ${S.no}`, W - 64, 150); cx.restore();
+}
+function pop(cx, u, draw) {    // 글자 쾅: 크게 → 제자리
+  const e = expo(clamp(u / .18)), s = 1 + .22 * (1 - e);
+  cx.save(); cx.globalAlpha = clamp(u / .05); cx.translate(W / 2, H / 2); cx.scale(s, s); cx.translate(-W / 2, -H / 2); draw(); cx.restore();
+}
+function sticker(cx, u, txt, col = BLACK, y = 1430) {
+  cx.save(); cx.font = `800 62px ${KR}`; const tw = cx.measureText(txt).width, w = tw + 84, h = 112;
+  const e = expo(clamp(u / .16)); cx.globalAlpha = clamp(u / .05);
+  cx.translate(W / 2, y); cx.scale(.85 + .15 * e, .85 + .15 * e); cx.rotate(-.02);
+  cx.fillStyle = col; rr(cx, -w / 2, -h / 2, w, h, 14); cx.fill();
+  cx.fillStyle = col === ORANGE ? INK : WHITE; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, 0, 4); cx.restore();
+}
+const isDark = bg => bg !== PAPER;
+
+// ---------- 컷 ----------
+// 한 글자씩 줄 아래에서 밀려 올라옴(줄 상자 밖은 잘림)
+function stagger(cx, txt, x, y, size, color, u, delay = 0, weight = 900) {
+  cx.save(); cx.font = `${weight} ${size}px ${KR}`; cx.textAlign = 'left'; cx.textBaseline = 'middle'; cx.fillStyle = color;
+  const chars = [...txt], tw = cx.measureText(txt).width, x0 = x - tw / 2;
+  cx.beginPath(); cx.rect(0, y - size * .7, W, size * 1.4); cx.clip();
+  chars.forEach((ch, i) => { const lu = u - delay - i * .028, pr = expo(clamp(lu / .24));
+    if (lu <= 0) return; cx.globalAlpha = clamp(lu / .06);
+    cx.fillText(ch, x0 + cx.measureText(chars.slice(0, i).join('')).width, y + (1 - pr) * size * .95); });
+  cx.restore();
+}
+function shotType(cx, s, u) {
+  cx.fillStyle = s.bg; cx.fillRect(0, 0, W, H); labels(cx, isDark(s.bg));
+  const z = 1 + .035 * (u / s.d); cx.save(); cx.translate(W / 2, H / 2); cx.scale(z, z); cx.translate(-W / 2, -H / 2);   // 아주 천천히 다가감
+  const tot = s.lines.reduce((a, l) => a + l.s * 1.18, 0); let y = H / 2 - tot / 2;
+  s.lines.forEach((l, i) => { stagger(cx, l.t, W / 2, y + l.s * .59, l.s, l.c, u, i * .07); y += l.s * 1.18; });
+  cx.restore();
+}
+async function shotMask(cx, s, u) {
+  const src = await source(s.src[0] + u * s.src[1]);
+  cx.fillStyle = BLACK; cx.fillRect(0, 0, W, H); labels(cx, true);
+  const kk = 1 - Math.pow(1 - clamp(u / s.d), 2), sc = .78 + .4 * kk;   // 키프레임처럼 계속 커지고
+  cx.save(); cx.translate(W / 2, H / 2); cx.rotate(-.11 + .14 * kk); cx.scale(sc, sc);  // 기울기가 풀림
+  cx.font = `900 470px ${KR}`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  // 글자 모양으로 잘라 그 안에 녹화 화면
+  cx.save();
+  const off = new OffscreenCanvas(W, H), ox = off.getContext('2d');
+  ox.font = cx.font; ox.textAlign = 'center'; ox.textBaseline = 'middle'; ox.fillStyle = '#fff'; ox.fillText(s.word, W / 2, H / 2 + 20);
+  ox.globalCompositeOperation = 'source-in';
+  const fr = LAY[s.focus] || [0, 0, LAY.W, LAY.H], fz = 1150 / fr[2] * (1 + .12 * u);
+  ox.drawImage(src, W / 2 - (fr[0] + fr[2] / 2) * fz, H / 2 - (fr[1] + fr[3] / 2) * fz, LAY.W * fz, LAY.H * fz);
+  cx.drawImage(off, -W / 2, -H / 2); cx.restore();
+  cx.lineWidth = 3; cx.strokeStyle = 'rgba(244,243,239,.85)'; cx.strokeText(s.word, 0, 20);
+  cx.restore();
+  cx.save(); cx.font = `italic 600 54px ${SERIF}`; cx.fillStyle = ORANGE; cx.textAlign = 'center'; cx.globalAlpha = clamp((u - .15) / .1);
+  cx.fillText({ photo: 'snap.', voice: 'just say it.', sim: 'one sheet.' }[KEY], W / 2, H / 2 + 360); cx.restore();
+  if (s.flash) leak(cx, u);
+}
+function leak(cx, u) {   // 컷 시작 순간 주황빛이 화면을 가로질러 스침
+  if (u > .32) return; const a = 1 - u / .32, lx = -300 + (W + 600) * (u / .32);
+  cx.save(); cx.globalCompositeOperation = 'screen';
+  if (u < .06) { cx.fillStyle = `rgba(255,240,225,${.6 * (1 - u / .06)})`; cx.fillRect(0, 0, W, H); }
+  const g = cx.createRadialGradient(lx, H * .42, 0, lx, H * .42, 900); g.addColorStop(0, `rgba(255,120,50,${.7 * a})`); g.addColorStop(.45, `rgba(255,90,31,${.3 * a})`); g.addColorStop(1, 'rgba(255,90,31,0)');
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H); cx.restore();
+}
+// AI 영상 컷: 화면 가득 + 천천히 다가감 + 위쪽에 큰 글자(한 자씩)
+const aiCache = {};
+async function aiFrame(clip, t) { const A = window.AIT[clip]; let i = 0; while (i + 1 < A.times.length && A.times[i + 1] <= t) i++;
+  const c = aiCache[clip] || (aiCache[clip] = { i: -1 }); if (c.i !== i) { c.img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = `rec/${clip}/f${String(i).padStart(5, '0')}.jpg`; }); c.i = i; } return c.img; }
+async function shotAi(cx, s, u) {
+  const img = await aiFrame(s.clip, s.src[0] + u * s.src[1]), A = window.AIT[s.clip];
+  const z = s.z[0] + (s.z[1] - s.z[0]) * (u / s.d), sc = Math.max(W / A.W, H / A.H) * z, dw = A.W * sc, dh = A.H * sc;
+  cx.drawImage(img, W / 2 - dw / 2, H / 2 - dh / 2, dw, dh);
+  const g = cx.createLinearGradient(0, 0, 0, 760); g.addColorStop(0, 'rgba(11,11,12,.62)'); g.addColorStop(1, 'rgba(11,11,12,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, 760);
+  labels(cx, true);
+  cx.save(); cx.shadowColor = 'rgba(0,0,0,.45)'; cx.shadowBlur = 30; let y = 330;
+  s.lines.forEach((l, i) => { stagger(cx, l.t, W / 2, y, l.s, l.c, u, .05 + i * .08); y += l.s * 1.15; }); cx.restore();
+  if (s.flash) leak(cx, u);
+}
+function shotWave(cx, s, u) {   // 말로: 큰 글자 + 박자에 튀는 주황 파형
+  cx.fillStyle = BLACK; cx.fillRect(0, 0, W, H); labels(cx, true);
+  pop(cx, u, () => { cx.font = `900 400px ${KR}`; cx.fillStyle = WHITE; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(s.word, W / 2, 820); });
+  const n = 31, bw = 16, gap = 13, x0 = W / 2 - (n * bw + (n - 1) * gap) / 2, a = expo(clamp((u - .08) / .2));
+  cx.fillStyle = ORANGE;
+  for (let i = 0; i < n; i++) { const c = 1 - Math.abs(i - (n - 1) / 2) / ((n - 1) / 2);
+    const h = 18 + a * 230 * c * (.35 + .65 * Math.abs(Math.sin(u * 15 + i * .9) * Math.cos(u * 7 + i * .37)));
+    rr(cx, x0 + i * (bw + gap), 1230 - h / 2, bw, h, bw / 2); cx.fill(); }
+  cx.save(); cx.font = `italic 600 54px ${SERIF}`; cx.fillStyle = 'rgba(244,243,239,.8)'; cx.textAlign = 'center'; cx.globalAlpha = clamp((u - .15) / .1);
+  cx.fillText('just say it.', W / 2, 1460); cx.restore();
+  if (s.flash) leak(cx, u);
+}
+const PS = .68, PW = Math.round(LAY.W * PS), PH = Math.round(LAY.H * PS), PX = (W - PW) / 2, PY = 930 - PH / 2, PAD = 22;
+async function shotPhone(cx, s, u) {
+  const src = await source(s.src[0] + u * s.src[1]);
+  cx.fillStyle = PAPER; cx.fillRect(0, 0, W, H);
+  // 카메라: 키마다 확대 위치로 툭 끊어 이동(펀치 인) + 키 안에서 아주 천천히 더 다가감
+  let ci = 0; s.cams.forEach(([at], i) => { if (u >= at) ci = i; });
+  const [at, key, z0] = s.cams[ci], uu = u - at, r = LAY[key] || [0, 0, LAY.W, LAY.H];
+  const fx = PX + (r[0] + r[2] / 2) * PS, fy = PY + (r[1] + r[3] / 2) * PS;
+  const z = z0 * (1 + .07 * (1 - expo(clamp(uu / .22)))) * (1 + .02 * uu);   // 툭 들어가며 살짝 튕기고, 그 뒤 천천히 다가감
+  cx.save(); cx.translate(W / 2, 880); cx.scale(z, z); cx.translate(-fx, -fy);
+  const te = expo(clamp(u / .5)); cx.translate(fx, fy); cx.rotate(-.07 * (1 - te)); cx.transform(1, .06 * (1 - te), 0, 1, 0, 0); cx.translate(-fx, -fy);
+  // 그림자 + 폰 몸체 + 화면
+  cx.save(); cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 80; cx.shadowOffsetY = 40;
+  cx.fillStyle = '#121212'; rr(cx, PX - PAD, PY - PAD, PW + PAD * 2, PH + PAD * 2, 96); cx.fill(); cx.restore();
+  const g = cx.createLinearGradient(PX - PAD, 0, PX + PW + PAD, 0); g.addColorStop(0, '#9b9b98'); g.addColorStop(.5, '#f2f2ef'); g.addColorStop(1, '#8a8a87');
+  cx.lineWidth = 5; cx.strokeStyle = g; rr(cx, PX - PAD, PY - PAD, PW + PAD * 2, PH + PAD * 2, 96); cx.stroke();
+  cx.save(); rr(cx, PX, PY, PW, PH, 74); cx.clip(); cx.drawImage(src, PX, PY, PW, PH);
+  if (u < .8) { const sx2 = PX - 500 + (PW + 1000) * (u / .8), sg = cx.createLinearGradient(sx2 - 260, PY, sx2 + 260, PY + 420);
+    sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,255,255,.2)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+    cx.globalCompositeOperation = 'screen'; cx.fillStyle = sg; cx.fillRect(PX, PY, PW, PH); }
+  cx.restore();
+  cx.fillStyle = '#000'; rr(cx, W / 2 - 92, PY + 22, 184, 50, 25); cx.fill();
+  cx.restore();
+  labels(cx, false);
+  let k = 0; s.caps.forEach(([a], i) => { if (u >= a) k = i; }); const [ca, ct, cc, cy] = s.caps[k]; sticker(cx, u - ca, ct, cc || BLACK, cy);
+}
+async function shotFull(cx, s, u) {
+  const src = await source(s.src[0] + u * s.src[1]);
+  const z = s.z[0] + (s.z[1] - s.z[0]) * (u / s.d), sh = H * z, sw = LAY.W * (sh / LAY.H);
+  cx.fillStyle = BLACK; cx.fillRect(0, 0, W, H); cx.drawImage(src, W / 2 - sw / 2, H / 2 - sh / 2, sw, sh);
+  let g = cx.createLinearGradient(0, 1050, 0, 1700); g.addColorStop(0, 'rgba(11,11,12,0)'); g.addColorStop(1, 'rgba(11,11,12,.85)'); cx.fillStyle = g; cx.fillRect(0, 1050, W, 870);
+  g = cx.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, 'rgba(11,11,12,.7)'); g.addColorStop(1, 'rgba(11,11,12,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, 260);
+  labels(cx, true);
+  const e = expo(clamp(u / .25));
+  if (s.cap) { cx.save(); cx.globalAlpha = clamp(u / .08); cx.translate(-40 * (1 - e), 0);
+    cx.font = `italic 600 120px ${SERIF}`; cx.fillStyle = ORANGE; cx.textAlign = 'left'; cx.fillText(s.cap[0], 72, 1330);
+    cx.fillStyle = WHITE; cx.fillRect(72, 1365, 120 * e, 4);
+    cx.font = `800 72px ${KR}`; cx.fillText(s.cap[1], 72, 1470); cx.restore(); }
+  if (s.big) pop(cx, u, () => { cx.font = `900 150px ${KR}`; cx.fillStyle = WHITE; cx.textAlign = 'center'; cx.fillText(s.big, W / 2, 1450); });
+}
+function shotOutro(cx, s, u) {
+  cx.fillStyle = PAPER; cx.fillRect(0, 0, W, H); labels(cx, false);
+  pop(cx, u, () => { cx.textAlign = 'center'; cx.fillStyle = INK; cx.font = `900 150px ${KR}`; cx.fillText('AI 재단노트', W / 2, 900); });
+  const b = expo(clamp((u - .25) / .3)); cx.save(); cx.globalAlpha = b; cx.textAlign = 'center';
+  cx.fillStyle = ORANGE; cx.fillRect(W / 2 - 60 * b, 960, 120 * b, 6);
+  cx.font = `700 54px ${KR}`; cx.fillStyle = INK; cx.fillText('도면 한 장이면, 재단 계획 끝.', W / 2, 1060);
+  cx.font = `600 38px ${KR}`; cx.fillStyle = GREY; cx.fillText('사진 인식 · 말로 입력 · 자동 배치 · 재단비 계산', W / 2, 1130); cx.restore();
+  const c = expo(clamp((u - .5) / .3)); cx.save(); cx.globalAlpha = c; cx.font = `800 44px ${KR}`;
+  const t2 = '자세한 내용은 설명란 링크', tw = cx.measureText(t2).width; cx.fillStyle = INK; rr(cx, W / 2 - tw / 2 - 48, 1220, tw + 96, 100, 50); cx.fill();
+  cx.fillStyle = WHITE; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(t2, W / 2, 1272); cx.restore();
+}
+const CUTS = []; S.shots.forEach((s, i) => { if (i) CUTS.push(s.at); (s.cams || []).forEach(([a], j) => { if (j) CUTS.push(s.at + a); }); });
+const TMP = new OffscreenCanvas(W, H), tmx = TMP.getContext('2d');
+const GR = new OffscreenCanvas(512, 512); { const g = GR.getContext('2d'), im = g.createImageData(512, 512);
+  for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); }
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function post(cx, t) {
+  const since = Math.min(...CUTS.map(c => t - c).filter(d => d >= 0), 9), b = 1 - since / .1;
+  if (b > 0) { tmx.drawImage(cx.canvas, 0, 0); cx.save();
+    for (let k = 1; k <= 3; k++) { const sc = 1 + .04 * k * b; cx.globalAlpha = .26 * b; cx.drawImage(TMP, W / 2 - W * sc / 2, H / 2 - H * sc / 2, W * sc, H * sc); }
+    cx.restore(); }
+  const v = cx.createRadialGradient(W / 2, H / 2, 560, W / 2, H / 2, 1250); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.2)');
+  cx.fillStyle = v; cx.fillRect(0, 0, W, H);
+  cx.save(); cx.globalCompositeOperation = 'overlay'; cx.globalAlpha = .09; const ox = -rnd() * 512, oy = -rnd() * 512;
+  for (let x = ox; x < W; x += 512) for (let y = oy; y < H; y += 512) cx.drawImage(GR, x, y); cx.restore();
+}
+async function render(cx, t) {
+  let s = S.shots.find(s => t >= s.at && t < s.at + s.d) || S.shots.at(-1); const u = t - s.at;
+  cx.save(); cx.textBaseline = 'alphabetic';
+  if (s.k === 'type') shotType(cx, s, u); else if (s.k === 'wave') shotWave(cx, s, u); else if (s.k === 'ai') await shotAi(cx, s, u); else if (s.k === 'mask') await shotMask(cx, s, u);
+  else if (s.k === 'phone') await shotPhone(cx, s, u); else if (s.k === 'full') await shotFull(cx, s, u); else shotOutro(cx, s, u);
+  cx.restore(); post(cx, t);
+  cx.fillStyle = ORANGE; cx.fillRect(0, 0, W * clamp(t / TOTAL), 5);
+}
+
+window.encode = async () => {
+  const cfg = { codec: 'avc1.640032', width: W, height: H, bitrate: 12_000_000, framerate: FPS, avc: { format: 'avc' } };
+  if (!(await VideoEncoder.isConfigSupported(cfg)).supported) return 'unsupported';
+  const target = new ArrayBufferTarget();
+  const muxer = new Muxer({ target, video: { codec: 'avc', width: W, height: H, frameRate: FPS }, fastStart: 'in-memory' });
+  let err = null; const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => err = e }); enc.configure(cfg);
+  const cv = new OffscreenCanvas(W, H), cx = cv.getContext('2d'); const N = Math.round(TOTAL * FPS);
+  for (let n = 0; n < N; n++) {
+    await render(cx, n / FPS);
+    const vf = new VideoFrame(cv, { timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(vf, { keyFrame: n % FPS === 0 }); vf.close();
+    if (enc.encodeQueueSize > 12) await new Promise(r => setTimeout(r, 5));
+    if (err) return 'error ' + err;
+  }
+  await enc.flush(); muxer.finalize();
+  window.OUT = new Uint8Array(target.buffer); return `ok ${N} frames ${(N / FPS).toFixed(1)}s ${(window.OUT.length / 1e6).toFixed(1)}MB`;
+};
+window.chunk = (i, size) => { const a = window.OUT.subarray(i, i + size); let s = ''; for (let k = 0; k < a.length; k += 8192) s += String.fromCharCode.apply(null, a.subarray(k, k + 8192)); return btoa(s); };
+const pv = document.getElementById('pv'), px = pv.getContext('2d');
+if (q.has('t')) { await render(px, +q.get('t')); window.SHOWN = true; }
+if (q.has('sheet')) {   // 여러 시점을 3열로 한 장에
+  const ts = q.get('sheet').split(',').map(Number), cols = 4, rows = Math.ceil(ts.length / cols), tw = W / cols, th = tw * H / W;
+  pv.width = W; pv.height = th * rows; const tmp = new OffscreenCanvas(W, H), tx = tmp.getContext('2d');
+  for (let i = 0; i < ts.length; i++) { await render(tx, ts[i]); px.drawImage(tmp, (i % cols) * tw, Math.floor(i / cols) * th, tw, th);
+    px.fillStyle = '#ff0'; px.font = '28px sans-serif'; px.fillText(ts[i] + 's', (i % cols) * tw + 8, Math.floor(i / cols) * th + 32); }
+  pv.style.height = 'auto'; pv.style.width = '100vw'; window.SHOWN = true; }
+window.READY = true;
+</script>

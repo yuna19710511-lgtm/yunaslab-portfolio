@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset="utf-8"><title>vx</title>
+<!-- 영상 파일 → 프레임 jpg 뽑기용 (tools/vframes.mjs가 사용). 헤드리스에서는 이동(seek)이 안 그려져서 실제 재생하며 매 프레임을 캔버스로 받음 -->
+<body style="margin:0;background:#000"><canvas id="c"></canvas>
+<script>
+const q = new URLSearchParams(location.search), v = document.createElement('video'), c = document.getElementById('c'), x = c.getContext('2d');
+window.FR = []; v.muted = true; v.playsInline = true; v.src = q.get('f'); v.playbackRate = .5;
+v.addEventListener('loadedmetadata', () => { c.width = v.videoWidth; c.height = v.videoHeight; window.META = [v.duration, v.videoWidth, v.videoHeight];
+  const grab = (now, m) => { x.drawImage(v, 0, 0); FR.push([m.mediaTime, c.toDataURL('image/jpeg', .93)]); if (!v.ended) v.requestVideoFrameCallback(grab); };
+  v.requestVideoFrameCallback(grab); v.play(); });
+v.addEventListener('ended', () => setTimeout(() => window.DONE = true, 300));
+</script>

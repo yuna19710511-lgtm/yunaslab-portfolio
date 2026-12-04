@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>쇼츠 표지</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<!-- 쇼츠 표지 1080×1920. ?n=1|2|3 . 배경 = AI 컷 프레임(rec/ai*/) -->
+<style>
+*{margin:0;box-sizing:border-box} body{width:1080px;height:1920px;overflow:hidden;font-family:"Pretendard Variable",sans-serif}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,12,.78) 0%,rgba(11,11,12,.35) 34%,rgba(11,11,12,0) 50%,rgba(11,11,12,0) 78%,rgba(11,11,12,.6) 100%)}
+.t{position:absolute;left:70px;right:70px;top:230px;color:#f4f3ef;font-weight:900;font-size:150px;line-height:1.08;letter-spacing:-5px;text-shadow:0 6px 40px rgba(0,0,0,.45)}
+.t b{color:#ff5a1f}
+.k{display:inline-block;background:#f4f3ef;color:#111;font-weight:800;font-size:46px;padding:14px 30px;border-radius:999px;margin-bottom:40px;letter-spacing:-1px}
+.f{position:absolute;left:0;right:0;bottom:120px;text-align:center;color:#f4f3ef;font-weight:800;font-size:52px;letter-spacing:-1px}
+.f i{display:inline-block;width:60px;height:8px;background:#ff5a1f;border-radius:4px;vertical-align:middle;margin-right:18px}
+</style><body>
+<script>
+const n=new URLSearchParams(location.search).get('n')||'1';
+const D={1:['ai1_photo',62,'손글씨 도면','도면 사진 한 장<br>→ <b>재단표 끝</b>'],
+ 2:['ai2_phone',30,'치수 입력','“720에 560”<br>말하면 <b>입력 끝</b>'],
+ 3:['ai3_fall',88,'합판 재단','합판 한 장<br>→ <b>책장 완성</b>']}[n];
+document.body.innerHTML=`<div class="bg" style="background-image:url(../rec/${D[0]}/f${String(D[1]).padStart(5,'0')}.jpg)"></div><div class="sh"></div>
+<div class="t"><div class="k">${D[2]}</div><div>${D[3]}</div></div><div class="f"><i></i>AI 재단노트</div>`;
+</script>
