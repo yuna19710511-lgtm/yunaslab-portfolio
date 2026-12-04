@@ -1,14 +1,14 @@
 YUNASLAB 개인 유튜브 채널 꾸미기 (2026-12-04)
-이미지: K:\clade\shorts\channel\
+이미지: K:\clade\개인채널\
   - YUNASLAB_프로필_A_Y.png        (세리프 Y + 보라 외곽선, 홈페이지 로고 느낌)
   - YUNASLAB_프로필_B_크리스털.png  (홈페이지 AI 크리스털 코어)
   - YUNASLAB_배너_2560x1440.png    (YUNASLAB 로고 + "AI로 기획하고, 만들고, 연결합니다.")
-  원본: channel/yunaslab.html?a=pA|pB|banner|guide
+  원본: 개인채널/yunaslab.html?a=pA|pB|banner|guide
 
 ────────────────────────────
 1. 기존 개인 채널 설정 바꾸기 (YouTube 스튜디오 → 맞춤설정 → 프로필)
   - 이름: YUNASLAB   (또는 "YUNASLAB 손유나")
-  - 핸들: @yunaslab  (안 되면 @yunaslab_ai, @yunaslab.studio)
+  - 핸들: @yunaslab_ai  ← 확정 https://www.youtube.com/@yunaslab_ai
     ※ 핸들은 14일 안에 2번까지만 바꿀 수 있어요. 한 번에 정하기.
     ※ 핸들을 바꾸면 예전 youtube.com/@옛핸들 주소는 더 이상 안 열려요(다른 곳에 옛 주소를 붙여둔 적 있으면 바꿔야 함).
   - 사진: 프로필 A 또는 B
@@ -22,7 +22,7 @@ YUNASLAB 개인 유튜브 채널 꾸미기 (2026-12-04)
 
 AI로 기획하고, 만들고, 연결합니다.
 
-YUNASLAB은 손유나의 AI 크리에이티브 랩입니다.
+YUNASLAB은 AI로 영화와 영상을 만드는 크리에이티브 랩입니다.
 AI로 만든 영화 예고편, 영상, 음악 작업을 기록합니다.
 언젠가 진짜 극장 스크린에 걸릴 영화를 꿈꾸며.
 
@@ -32,7 +32,7 @@ AI로 만든 영화 예고편, 영상, 음악 작업을 기록합니다.
 
 ────────────────────────────
 채널 키워드 (스튜디오 → 설정 → 채널 → 키워드)
-YUNASLAB, 유나스랩, 손유나, AI영상, AI영화, AI예고편, AI뮤직비디오, AI크리에이터, 영상제작
+YUNASLAB, 유나스랩, AI영상, AI영화, AI예고편, AI뮤직비디오, AI크리에이터, 영상제작
 
 ────────────────────────────
 2. 홈페이지 → 유튜브 연결 (사이트 수정 = 승인 후 배포)

@@ -6,7 +6,7 @@
 <style>
 *{margin:0;box-sizing:border-box} body{background:#0f0d16}
 .bgp{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#2c2140 0%,#16121f 45%,#0d0b13 80%)}
-canvas.st{position:absolute;inset:0}
+canvas.st,canvas.ring{position:absolute;inset:0}
 .pf{width:800px;height:800px;position:relative;overflow:hidden;display:grid;place-items:center}
 .Y{position:relative;font-family:"Cormorant Garamond",serif;font-weight:500;font-size:560px;line-height:1;color:#f3effa;margin-top:-40px;text-shadow:0 0 60px rgba(167,139,250,.35)}
 .Yo{position:absolute;inset:0;color:transparent;-webkit-text-stroke:3px #a78bfa;transform:translate(26px,0);filter:drop-shadow(0 0 18px rgba(167,139,250,.8));opacity:.9}
@@ -28,10 +28,15 @@ canvas.st{position:absolute;inset:0}
 const a=new URLSearchParams(location.search).get('a')||'pA';
 const stars=(w,h,n,ring)=>`<canvas class="st" width="${w}" height="${h}" data-n="${n}" data-ring="${ring}"></canvas>`;
 if(a==='pA')document.body.innerHTML=`<div class="pf"><div class="bgp"></div>${stars(800,800,900,1)}<div class="Y">Y<span class="Yo">Y</span></div></div>`;
+else if(a==='pC')document.body.innerHTML=`<div class="pf"><div class="bgp"></div><canvas class="ring" width="800" height="800"></canvas><div class="glow" style="width:520px;height:520px"></div><div class="crys" style="transform:translate(-50%,-50%) scale(1.25)"></div></div>`;
+else if(a==='pD')document.body.innerHTML=`<div class="pf"><div class="bgp"></div>${stars(800,800,700,1)}<div class="glow" style="width:620px;height:620px"></div><div class="Y" style="font-size:600px;margin-top:-60px">Y<span class="Yo">Y</span></div><div class="crys" style="transform:translate(-50%,-30%) scale(.55);opacity:.95"></div></div>`;
 else if(a==='pB')document.body.innerHTML=`<div class="pf"><div class="bgp"></div>${stars(800,800,900,1)}<div class="glow" style="width:700px;height:700px"></div><div class="crys" style="transform:translate(-50%,-50%) scale(2.25)"></div></div>`;
 else document.body.innerHTML=`<div class="bn ${a==='guide'?'guide':''}"><div class="bgp"></div>${stars(2560,1440,2600,1)}<div class="glow"></div>
 <div class="safe"><div><div class="kick">YUNASLAB · AI CREATIVE LAB</div><div class="logo">YUNAS<b>LAB</b></div><div class="tag">AI로 기획하고, 만들고, 연결합니다.</div></div>
-<div class="right"><div class="r1">AI FILM · VIDEO · MUSIC</div><div class="r2">AI 영화 예고편과<br>영상 작업 기록</div><div class="r3">손유나 · yunaslab.com</div></div></div></div>`;
+<div class="right"><div class="r1">AI FILM · VIDEO · MUSIC</div><div class="r2">AI 영화 예고편과<br>영상 작업 기록</div><div class="r3">yunaslab.com</div></div></div></div>`;
+document.querySelectorAll('canvas.ring').forEach(c=>{const x=c.getContext('2d');let s=11;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+for(let i=0;i<5200;i++){const ang=R()*6.283,rr=250+(R()+R()+R()-1.5)*70;const px=400+Math.cos(ang)*rr,py=400+Math.sin(ang)*rr*.98;x.fillStyle=`rgba(${185+R()*60|0},${150+R()*50|0},255,${.25+R()*.6})`;x.beginPath();x.arc(px,py,R()*1.5+.4,0,6.283);x.fill();}
+for(let i=0;i<260;i++){x.fillStyle=`rgba(220,210,255,${.2+R()*.5})`;x.beginPath();x.arc(R()*800,R()*800,R()*1.2+.3,0,6.283);x.fill();}});
 document.querySelectorAll('canvas.st').forEach(c=>{const x=c.getContext('2d'),w=c.width,h=c.height,n=+c.dataset.n;let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
 for(let i=0;i<n;i++){let px,py;if(R()<.6){const ang=R()*6.283,rr=(.32+R()*.16)*Math.min(w,h)*(w>h?1.15:1);px=w/2+Math.cos(ang)*rr*(w>h?1.5:1);py=h/2+Math.sin(ang)*rr}else{px=R()*w;py=R()*h}
 x.fillStyle=`rgba(${190+R()*50|0},${160+R()*40|0},255,${.2+R()*.5})`;x.beginPath();x.arc(px,py,R()*1.6+.3,0,6.283);x.fill();}});
