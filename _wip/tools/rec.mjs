@@ -6,7 +6,7 @@ const [url, outDir, headless = '1'] = process.argv.slice(2);
 rmSync(outDir, { recursive: true, force: true }); mkdirSync(outDir, { recursive: true });
 const edge = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
 const port = 9800 + Math.floor(Math.random() * 100);
-const args = [`--remote-debugging-port=${port}`, `--user-data-dir=K:/clade/.edgerec`, '--window-size=1280,860', '--hide-scrollbars', '--no-first-run', '--autoplay-policy=no-user-gesture-required', 'about:blank'];
+const args = [`--remote-debugging-port=${port}`, `--user-data-dir=${new URL("../.edge-temp/rec", import.meta.url).pathname.slice(1)}`, '--window-size=1280,860', '--hide-scrollbars', '--no-first-run', '--autoplay-policy=no-user-gesture-required', 'about:blank'];
 if (headless === '1') args.unshift('--headless=new');
 const proc = spawn(edge, args, { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));

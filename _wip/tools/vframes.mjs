@@ -4,7 +4,7 @@ const [url, outDir] = process.argv.slice(2);
 rmSync(outDir, { recursive: true, force: true }); mkdirSync(outDir, { recursive: true });
 const edge = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
 const port = 9600 + Math.floor(Math.random() * 90);
-const proc = spawn(edge, ['--headless=new', `--remote-debugging-port=${port}`, '--autoplay-policy=no-user-gesture-required', `--user-data-dir=K:/clade/.edgevx`, 'about:blank'], { stdio: 'ignore' });
+const proc = spawn(edge, ['--headless=new', `--remote-debugging-port=${port}`, '--autoplay-policy=no-user-gesture-required', `--user-data-dir=${new URL("../.edge-temp/vx", import.meta.url).pathname.slice(1)}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let target; for (let i = 0; i < 60 && !target; i++) { await sleep(250); try { target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'); } catch {} }
 const ws = new WebSocket(target.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);

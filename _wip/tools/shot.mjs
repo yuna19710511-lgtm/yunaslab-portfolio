@@ -7,7 +7,7 @@ const [url, w, h, out, mobile = '0', full = '0', evalJs = ''] = process.argv.sli
 const edge = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
 const port = 9300 + Math.floor(Math.random() * 500);
 const proc = spawn(edge, ['--headless=new', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${port}`,
-  (process.env.NOFILEACCESS ? '--disable-features=none' : '--allow-file-access-from-files'), `--user-data-dir=K:/clade/.edgecdp${port}`, '--window-size=1400,1000', 'about:blank'], { stdio: 'ignore' });
+  (process.env.NOFILEACCESS ? '--disable-features=none' : '--allow-file-access-from-files'), `--user-data-dir=${new URL(`../.edge-temp/cdp${port}`, import.meta.url).pathname.slice(1)}`, '--window-size=1400,1000', 'about:blank'], { stdio: 'ignore' });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let target;

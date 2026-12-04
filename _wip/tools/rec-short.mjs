@@ -10,7 +10,7 @@ const [W, H, DPR] = scene === 'sim' ? [405, 720, 8 / 3] : [400, 866, 2.5];
 const edge = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
 const port = 9700 + Math.floor(Math.random() * 90);
 // --force-device-scale-factor 없으면 화면 캡처가 CSS 크기(절반 해상도)로 나옴
-const args = [`--remote-debugging-port=${port}`, `--user-data-dir=K:/clade/.edgerec`, `--window-size=${W + 40},${H + 120}`, `--force-device-scale-factor=${DPR}`, '--hide-scrollbars', '--no-first-run', 'about:blank'];
+const args = [`--remote-debugging-port=${port}`, `--user-data-dir=${new URL("../.edge-temp/rec", import.meta.url).pathname.slice(1)}`, `--window-size=${W + 40},${H + 120}`, `--force-device-scale-factor=${DPR}`, '--hide-scrollbars', '--no-first-run', 'about:blank'];
 if (headless === '1') args.unshift('--headless=new');
 const proc = spawn(edge, args, { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
