@@ -8,8 +8,10 @@ const BEYOND_THUMB_FALLBACK='data:image/webp;base64,UklGRqQsAABXRUJQVlA4IJgsAADQ
 const VID=''; /* 영상은 저장소 최상위에 있음 (밀레니엄만 videos/) */
 const external={
   hanok:'https://www.youtube.com/@KoreanHanokKitchen',
-  /* 재단노트는 이용권 판매 앱 → 앱 주소는 넣지 않고 크몽 상품 페이지로만 연결 (12/3 사용자 결정: 화면에 '판매 중'·'크몽' 문구는 쓰지 않고 '자세한 내용 확인하기'로만). Google Play 승인되면 버튼 추가 */
-  cuttingShop:'https://kmong.com/gig/879458',
+  /* 12/4 개인 유튜브 채널 YUNASLAB (About CTA + 모든 페이지 아래쪽) */
+  channel:'https://www.youtube.com/@yunaslab_ai',
+  /* 재단노트는 이용권 판매 앱 → 앱 주소는 넣지 않음. 12/3: 크몽 대신 재단노트 소개 랜딩페이지로 연결(랜딩의 '이용권 받기'가 크몽으로 감) (12/3 사용자 결정: 화면에 '판매 중'·'크몽' 문구는 쓰지 않고 '자세한 내용 확인하기'로만). Google Play 승인되면 버튼 추가 */
+  cuttingShop:'https://yuna19710511-lgtm.github.io/jaedannote-landing/',
   youtube:'https://youtube-analyzer-kr.netlify.app/',
   qr:'https://qr-maker-kr.netlify.app/',
   moviemind:'https://moviemind-ai-ai-movie-curator-632730400153.us-west1.run.app/',
@@ -142,7 +144,7 @@ function about(){
  </section>
  <section class="ab-sec"><div class="ab-head"><h2>CAPABILITY</h2><span>카드를 건드려 보세요</span></div><div class="ab-rail">${[caps.slice(0,2),caps.slice(2)].map(g=>`<div class="ab-railg"><div class="ab-bar" aria-hidden="true"></div><div class="ab-hangers">${g.join('')}</div></div>`).join('')}</div></section>
  <section class="ab-sec ab-notes"><div><h2>LEARNING</h2><p>세종사이버대학교 AI 실무활용학과에서 공부하며, 다양한 프로젝트로 학습 내용을 적용하고 있습니다.</p></div><div><h2>BACKGROUND</h2><p>동국대학교 졸업. 새로운 도구를 배워 실제 작업에 활용하는 과정을 이어가고 있습니다.</p></div></section>
- <div class="ab-cta"><a href="${route('works')}">WORKS 살펴보기 →</a><a href="${route('home')}">AI LAB으로 돌아가기</a></div>
+ <div class="ab-cta"><a href="${route('works')}">WORKS 살펴보기 →</a><a href="${route('home')}">AI LAB으로 돌아가기</a><a class="ab-yt" href="${external.channel}" target="_blank" rel="noopener noreferrer" aria-label="유튜브 YUNASLAB 채널 열기 (새 창)">▶ YouTube 채널 ↗</a></div>
  </div></div>`;
 }
 /* 12/3 새 HOME: AI Lab 히어로 (파티클 포털 + 떠다니는 큐브 코어 + 다이얼). 그리기는 home-lab.js */

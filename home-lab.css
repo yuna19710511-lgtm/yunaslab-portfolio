@@ -302,3 +302,10 @@
 .site-intro .intro-brand { text-shadow: 0 0 22px rgba(200,175,255,.35); }
 /* intro a little longer (12/2): 1.95s -> 2.6s */
 .site-intro, .intro-center { animation-duration: 2.6s !important; }
+
+/* 12/4 유튜브 링크: About 버튼 줄 + 아래쪽 */
+.ab-cta a.ab-yt { border-color: #a78bfa; color: #d9ccff; }
+.ab-cta a.ab-yt:hover { background: #a78bfa; color: #111; }
+.site-footer .foot-r { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.site-footer .foot-yt { color: #c4b5fd; text-decoration: none; letter-spacing: .5px; }
+.site-footer .foot-yt:hover { color: #fff; }

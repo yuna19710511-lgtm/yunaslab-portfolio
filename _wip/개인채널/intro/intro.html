@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>YUNASLAB 채널 첫 쇼츠</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
+<!-- YUNASLAB 채널 소개 쇼츠 1080×1920. 컷: c1 극장(뒷모습) → c2 입자→크리스털 → c3 폭발(필름·음표) → 로고.
+     미리보기 ?t=초 / ?sheet=1,2,3 / 변환: node K:/clade/tools/enc.mjs "http://localhost:8772/intro/intro.html" <out.mp4> -->
+<body style="margin:0;background:#000"><canvas id="c"></canvas>
+<script type="module">
+import { Muxer, ArrayBufferTarget } from './mp4-muxer.js';
+const W = 1080, H = 1920, FPS = 30;
+const CLIPS = ['c1_theater', 'c2_core', 'c3_burst'];
+for (const c of CLIPS) await new Promise(r => { const s = document.createElement('script'); s.src = `${c}/times.js`; s.onload = r; s.onerror = r; document.head.appendChild(s); });
+// [시작, 끝, 클립, 원본 시작초, 재생 속도, 확대 from→to]
+const SHOTS = [
+  [0, 3.6, 'c1_theater', 0.2, 1.05, 1.0, 1.07],
+  [3.6, 6.6, 'c2_core', 1.0, 1.0, 1.04, 1.0],
+  [6.6, 9.3, 'c3_burst', 1.55, 0.92, 1.0, 1.1],
+];
+const LOGO = 9.3, TOTAL = 12.6;
+const TEXTS = [ // [시작, 끝, 줄들, y, 크기, 강조]
+  [0.35, 3.45, ['늘 스크린 앞에', '앉아 있었다.'], 1400, 92],
+  [4.15, 6.5, ['이제는,'], 300, 96],
+  [4.75, 6.5, ['만든다.'], 440, 150, true],
+  [7.6, 9.2, ['AI FILM · VIDEO · MUSIC'], 1540, 46, 'en'],
+];
+await Promise.all(['500 60px "Cormorant Garamond"', '600 60px "Cormorant Garamond"', '700 60px "SUIT Variable"', '800 60px "SUIT Variable"'].map(f => document.fonts.load(f)));
+const clamp = x => Math.max(0, Math.min(1, x)), ease = t => 1 - Math.pow(1 - clamp(t), 3), expo = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp(t));
+const cache = {};
+async function frame(clip, t) { const A = window.AIT[clip]; let i = 0; while (i + 1 < A.times.length && A.times[i + 1] <= t) i++;
+  const k = clip + i; if (!cache[k]) { const im = new Image(); im.src = `${clip}/f${String(i).padStart(5, '0')}.jpg`; await im.decode(); cache[k] = im; const keys = Object.keys(cache); if (keys.length > 12) delete cache[keys[0]]; } return [cache[k], A]; }
+async function drawClip(cx, s, t) { const [a, b, clip, s0, sp, z0, z1] = s, u = (t - a) / (b - a);
+  const [im, A] = await frame(clip, s0 + (t - a) * sp), z = z0 + (z1 - z0) * u, sc = Math.max(W / A.W, H / A.H) * z, dw = A.W * sc, dh = A.H * sc;
+  cx.drawImage(im, W / 2 - dw / 2, H / 2 - dh / 2, dw, dh); }
+function lines(cx, t) {
+  for (const [a, b, ls, y0, size, em] of TEXTS) { if (t < a || t > b) continue; const u = t - a, out = clamp((b - t) / .25);
+    cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.shadowColor = 'rgba(10,0,30,.75)'; cx.shadowBlur = 40;
+    ls.forEach((l, li) => { const d = u - li * .18, al = ease(d / .4) * out; if (al <= 0) return;
+      cx.globalAlpha = al; const y = y0 + li * size * 1.25 + (1 - ease(d / .5)) * 28;
+      if (em === 'en') { cx.font = `700 ${size}px "SUIT Variable"`; cx.letterSpacing = '10px'; cx.fillStyle = '#d9ccff'; cx.fillText(l, W / 2 + 5, y); cx.letterSpacing = '0px'; }
+      else if (em) { cx.font = `600 ${size}px "Cormorant Garamond"`; cx.font = `800 ${size}px "SUIT Variable"`; cx.fillStyle = '#fff'; cx.shadowColor = 'rgba(167,139,250,.95)'; cx.shadowBlur = 50; cx.fillText(l, W / 2, y); }
+      else { cx.font = `700 ${size}px "SUIT Variable"`; cx.fillStyle = '#f3effa'; cx.fillText(l, W / 2, y); } });
+    cx.restore(); }
+}
+async function logo(cx, t) { const u = t - LOGO;
+  // 배경: 폭발 컷 마지막 장면을 어둡게 흐려서
+  const [im, A] = await frame('c3_burst', 4.0), sc = Math.max(W / A.W, H / A.H) * (1.1 + .03 * u);
+  cx.save(); cx.filter = 'blur(18px) brightness(.45)'; cx.drawImage(im, W / 2 - A.W * sc / 2, H / 2 - A.H * sc / 2, A.W * sc, A.H * sc); cx.restore();
+  const g = cx.createRadialGradient(W / 2, 900, 0, W / 2, 900, 700); g.addColorStop(0, 'rgba(124,92,200,.35)'); g.addColorStop(1, 'rgba(10,8,20,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  const a1 = expo(u / .7), sc2 = 1.18 - .18 * a1; cx.globalAlpha = a1; cx.translate(W / 2, 880); cx.scale(sc2, sc2);
+  cx.font = '500 168px "Cormorant Garamond"'; const wY = cx.measureText('YUNAS').width, wL = cx.measureText('LAB').width, x0 = -(wY + wL) / 2;
+  cx.textAlign = 'left'; cx.fillStyle = '#f3effa'; cx.shadowColor = 'rgba(167,139,250,.5)'; cx.shadowBlur = 30; cx.fillText('YUNAS', x0, 0);
+  cx.lineWidth = 2.6; cx.strokeStyle = '#a78bfa'; cx.shadowColor = 'rgba(167,139,250,.95)'; cx.shadowBlur = 26; cx.strokeText('LAB', x0 + wY, 0);
+  cx.restore();
+  cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.shadowColor = 'rgba(0,0,0,.6)'; cx.shadowBlur = 20;
+  const a2 = ease((u - .55) / .5); cx.globalAlpha = a2; cx.font = '700 30px "SUIT Variable"'; cx.letterSpacing = '9px'; cx.fillStyle = '#b9b2c8'; cx.fillText('AI CREATIVE LAB', W / 2 + 4, 740 - (1 - a2) * 10); cx.letterSpacing = '0px';
+  const a3 = ease((u - .8) / .5); cx.globalAlpha = a3; cx.font = '600 50px "SUIT Variable"'; cx.fillStyle = '#ece8f4'; cx.fillText('AI로 기획하고, 만들고, 연결합니다.', W / 2, 1040 + (1 - a3) * 14);
+  const a4 = ease((u - 1.3) / .5); cx.globalAlpha = a4; cx.fillStyle = 'rgba(167,139,250,.18)'; cx.strokeStyle = '#a78bfa'; cx.lineWidth = 2; cx.beginPath(); cx.roundRect(W / 2 - 190, 1150, 380, 84, 42); cx.fill(); cx.stroke();
+  cx.font = '700 40px "SUIT Variable"'; cx.fillStyle = '#fff'; cx.fillText('@yunaslab_ai', W / 2, 1193);
+  cx.restore();
+}
+function flash(cx, t) { // 컷 전환 빛 번쩍
+  for (const [at, pow] of [[3.6, .55], [6.6, .95], [LOGO, .8]]) { const d = Math.abs(t - at); if (d > .22) continue; const a = (1 - d / .22) * pow;
+    const g = cx.createRadialGradient(W / 2, H * .45, 0, W / 2, H * .45, H * .8); g.addColorStop(0, `rgba(235,225,255,${a})`); g.addColorStop(1, `rgba(140,100,230,${a * .4})`);
+    cx.save(); cx.globalCompositeOperation = 'screen'; cx.fillStyle = g; cx.fillRect(0, 0, W, H); cx.restore(); }
+}
+const grain = new OffscreenCanvas(256, 256), gx = grain.getContext('2d'); { const d = gx.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } gx.putImageData(d, 0, 0); }
+function post(cx, t) { const v = cx.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(5,0,15,.45)'); cx.fillStyle = v; cx.fillRect(0, 0, W, H);
+  cx.save(); cx.globalAlpha = .06; cx.globalCompositeOperation = 'overlay'; const ox = (t * 997) % 256, oy = (t * 613) % 256; for (let x = -ox; x < W; x += 256) for (let y = -oy; y < H; y += 256) cx.drawImage(grain, x, y); cx.restore();
+  const fi = clamp(t / .35); if (fi < 1) { cx.fillStyle = `rgba(0,0,0,${1 - fi})`; cx.fillRect(0, 0, W, H); } }
+async function draw(cx, t) { cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
+  if (t >= LOGO) await logo(cx, t); else { const s = SHOTS.find(s => t >= s[0] && t < s[1]); if (s) await drawClip(cx, s, t); lines(cx, t); }
+  flash(cx, t); post(cx, t); }
+const c = document.getElementById('c'), q = new URLSearchParams(location.search);
+if (q.get('sheet')) { const ts = q.get('sheet').split(',').map(Number), cols = 4, sw = 270, sh = 480; c.width = cols * sw; c.height = Math.ceil(ts.length / cols) * sh; const cx = c.getContext('2d'), f = new OffscreenCanvas(W, H), fx = f.getContext('2d');
+  for (let i = 0; i < ts.length; i++) { await draw(fx, ts[i]); cx.drawImage(f, (i % cols) * sw, ((i / cols) | 0) * sh, sw, sh); cx.fillStyle = '#ff0'; cx.font = '22px sans-serif'; cx.fillText(ts[i] + 's', (i % cols) * sw + 6, ((i / cols) | 0) * sh + 24); } window.SHOWN = true; }
+else { c.width = W; c.height = H; await draw(c.getContext('2d'), +(q.get('t') || 5)); window.SHOWN = true; }
+window.encode = async () => { const cfg = { codec: 'avc1.640032', width: W, height: H, bitrate: 14e6, framerate: FPS };
+  const target = new ArrayBufferTarget(), muxer = new Muxer({ target, video: { codec: 'avc', width: W, height: H, frameRate: FPS }, fastStart: 'in-memory' });
+  let err = null; const enc = new VideoEncoder({ output: (ch, m) => muxer.addVideoChunk(ch, m), error: e => err = e }); enc.configure(cfg);
+  const f = new OffscreenCanvas(W, H), fx = f.getContext('2d'), N = Math.round(TOTAL * FPS);
+  for (let n = 0; n < N; n++) { await draw(fx, n / FPS); const vf = new VideoFrame(f, { timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS) }); enc.encode(vf, { keyFrame: n % FPS === 0 }); vf.close(); if (enc.encodeQueueSize > 10) await new Promise(r => setTimeout(r, 5)); if (err) return 'err ' + err; }
+  await enc.flush(); muxer.finalize(); window.OUT = new Uint8Array(target.buffer); return `ok ${N} frames ${TOTAL}s ${(window.OUT.length / 1e6).toFixed(1)}MB`; };
+window.chunk = (i, size) => { const a = window.OUT.subarray(i, i + size); let s = ''; for (let k = 0; k < a.length; k += 8192) s += String.fromCharCode.apply(null, a.subarray(k, k + 8192)); return btoa(s); };
+window.READY = true;
+</script>
