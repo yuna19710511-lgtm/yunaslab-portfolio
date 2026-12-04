@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>Beyond the Screen — 기말과제 편집</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap">
+<!-- 기말과제: 예고편(fr/ 프레임 + 원본 음악) 위에 1인칭 자막 + 제목 정리 + 끝 화면.
+     미리보기 ?t=초 / ?sheet=1,2,3 / 변환: node K:/clade/tools/enc.mjs "http://localhost:8771/edit.html" <out.mp4> -->
+<body style="margin:0;background:#111"><canvas id="c"></canvas>
+<script type="module">
+import { Muxer, ArrayBufferTarget } from './mp4-muxer.js';
+await new Promise(r => { const s = document.createElement('script'); s.src = 'fr/times.js'; s.onload = r; document.head.appendChild(s); });
+const A = window.AIT.fr, W = 1920, H = 1080, FPS = 24, K = W / A.W;
+const SRC_END = 21.6;            // 원본 제목이 크게 지나가기 전에서 끝 화면으로
+const TOTAL = 25.5;
+// 새 자막 (컷 시점에 맞춤). 기존 자막이 있는 3.8~19.9초는 빈틈없이 덮음
+const SUBS = [
+  [3.80, 5.08, '영화를 보는 게 좋았다.'],
+  [5.08, 6.38, '언젠가, 직접 만들고 싶었다.'],
+  [6.38, 8.21, '그날, 스크린이 나를 불렀다.'],
+  [8.21, 11.00, '그리고, 경계가 무너졌다.'],
+  [11.00, 14.17, '이건 영화일까, 현실일까.'],
+  [14.17, 15.95, '나는 두 세계를 건넜다.'],
+  [15.95, 17.88, '빨려 들어간 게 아니었다.'],
+  [17.88, 19.90, '내가, 만들고 있었다.', true],
+];
+await Promise.all([document.fonts.load('700 60px "Pretendard Variable"'), document.fonts.load('500 60px "Pretendard Variable"'), document.fonts.load('600 60px "Cormorant Garamond"')]);
+const clamp = x => Math.max(0, Math.min(1, x)), ease = t => 1 - Math.pow(1 - clamp(t), 3);
+const cache = new Map();
+const frameAt = async t => { let i = 0; while (i + 1 < A.times.length && A.times[i + 1] <= t) i++;
+  if (!cache.has(i)) { if (cache.size > 6) cache.delete(cache.keys().next().value); const im = new Image(); im.src = `fr/f${String(i).padStart(5, '0')}.jpg`; await im.decode(); cache.set(i, im); } return cache.get(i); };
+const tmp = new OffscreenCanvas(W, H), tx = tmp.getContext('2d');
+
+function subtitle(cx, t) {
+  const s = SUBS.find(s => t >= s[0] && t < s[1]); if (!s) return;
+  const [a, b, txt, key] = s, u = t - a, out = b - t;
+  const al = Math.min(clamp(u / .18), clamp(out / .12) || (b >= 19.9 ? 1 : 1));
+  // 기존 자막 자리(720p 기준 x490~790, y628~672)를 흐림 + 어두운 띠로 덮기
+  cx.font = `${key ? 700 : 600} ${key ? 62 : 54}px "Pretendard Variable"`; const tw = cx.measureText(txt).width;
+  const bw = Math.max(560, tw + 90), bx = W / 2 - bw / 2, by = 918, bh = 112;
+  cx.save(); cx.beginPath(); cx.roundRect(bx, by, bw, bh, 22); cx.clip(); cx.filter = 'blur(16px)'; cx.drawImage(cx.canvas, 0, 0); cx.filter = 'none';
+  cx.fillStyle = 'rgba(8,8,10,.62)'; cx.fillRect(bx, by, bw, bh); cx.restore();
+  cx.save(); cx.globalAlpha = al; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.font = `${key ? 700 : 600} ${key ? 62 : 54}px "Pretendard Variable"`; cx.shadowColor = 'rgba(0,0,0,.7)'; cx.shadowBlur = 14;
+  const y = by + bh / 2 + 2 + (1 - ease(u / .3)) * 10;
+  if (key) { const p1 = '내가, ', p2 = '만들고', p3 = ' 있었다.'; const w1 = cx.measureText(p1).width, w2 = cx.measureText(p2).width, w3 = cx.measureText(p3).width; let x = W / 2 - (w1 + w2 + w3) / 2; cx.textAlign = 'left';
+    cx.fillStyle = '#fff'; cx.fillText(p1, x, y); cx.fillStyle = '#ffcf7a'; cx.fillText(p2, x + w1, y); cx.fillStyle = '#fff'; cx.fillText(p3, x + w1 + w2, y); }
+  else { cx.fillStyle = '#fff'; cx.fillText(txt, W / 2, y); }
+  cx.restore();
+}
+// 원본 제목(따옴표 짝 안 맞음, 가운데가 빛에 묻힘)을 흐리고 새 제목을 올림
+function title(cx, t) {
+  if (t < 19.88 || t >= SRC_END + .6) return; const u = t - 19.88;
+  cx.save(); cx.beginPath(); cx.rect(0, 455, W, 170); cx.clip(); cx.filter = 'blur(26px)'; cx.drawImage(cx.canvas, 0, 0); cx.drawImage(cx.canvas, 0, 0); cx.drawImage(cx.canvas, 0, 0); cx.filter = 'none'; cx.restore();
+  const zs = 1 + .12 * ease((t - 20.6) / 1.0);
+  cx.save(); cx.globalAlpha = clamp(u / .35) * clamp((SRC_END + .45 - t) / .45); cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.translate(W / 2, 540); cx.scale(zs, zs); cx.translate(-W / 2, -540);
+  cx.font = '600 92px "Cormorant Garamond"'; cx.letterSpacing = '26px'; cx.fillStyle = 'rgba(0,10,30,.55)'; cx.fillText('BEYOND THE SCREEN', W / 2 + 13 + 3, 543 + 3);
+  cx.shadowColor = 'rgba(160,210,255,.9)'; cx.shadowBlur = 30; cx.fillStyle = '#fff'; cx.fillText('BEYOND THE SCREEN', W / 2 + 13, 540);
+  cx.restore();
+}
+function endCard(cx, t) {
+  const u = t - SRC_END; if (u < 0) return;
+  cx.save(); cx.globalAlpha = clamp(u / .6); cx.fillStyle = '#050507'; cx.fillRect(0, 0, W, H); cx.restore();
+  const a1 = clamp((u - .5) / .5), a2 = clamp((u - 1.0) / .5), fade = clamp((TOTAL - t) / .6);
+  cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.globalAlpha = a1 * fade; cx.font = '400 38px "Pretendard Variable"'; cx.letterSpacing = '16px'; cx.fillStyle = '#9fb7d6'; cx.fillText('BEYOND THE SCREEN', W / 2 + 7, 420);
+  cx.letterSpacing = '0px'; cx.font = '500 52px "Pretendard Variable"'; cx.fillStyle = '#e9e9ee'; cx.fillText('AI로 만든 나의 첫 영화 예고편', W / 2, 520 + (1 - ease((u - .5) / .6)) * 12);
+  cx.globalAlpha = a2 * fade; cx.fillStyle = '#ffcf7a'; cx.fillRect(W / 2 - 30, 598, 60, 3);
+  cx.font = '700 64px "Pretendard Variable"'; cx.fillStyle = '#fff'; cx.fillText('감독  손유나', W / 2, 670 + (1 - ease((u - 1) / .6)) * 12);
+  cx.restore();
+}
+async function draw(cx, t) {
+  const im = await frameAt(Math.min(t, 21.8));
+  cx.drawImage(im, 0, 0, W, H);
+  subtitle(cx, t); endCard(cx, t);
+}
+const c = document.getElementById('c'), q = new URLSearchParams(location.search);
+if (q.get('sheet')) { const ts = q.get('sheet').split(',').map(Number), cols = 3, sw = 640, sh = 360; c.width = cols * sw; c.height = Math.ceil(ts.length / cols) * sh; const cx = c.getContext('2d');
+  const f = new OffscreenCanvas(W, H), fx = f.getContext('2d'); for (let i = 0; i < ts.length; i++) { await draw(fx, ts[i]); cx.drawImage(f, (i % cols) * sw, ((i / cols) | 0) * sh, sw, sh); cx.fillStyle = '#ff0'; cx.font = '24px sans-serif'; cx.fillText(ts[i] + 's', (i % cols) * sw + 8, ((i / cols) | 0) * sh + 26); }
+  window.SHOWN = true; }
+else { c.width = W; c.height = H; await draw(c.getContext('2d'), +(q.get('t') || 7)); window.SHOWN = true; }
+
+window.encode = async () => {
+  const cfg = { codec: 'avc1.640032', width: W, height: H, bitrate: 14e6, framerate: FPS };
+  if (!(await VideoEncoder.isConfigSupported(cfg)).supported) return 'video unsupported';
+  // 원본 음악 꺼내기
+  const ab = await (await fetch('beyond-the-screen_원본.mp4')).arrayBuffer();
+  let audio = null; try { audio = await new AudioContext().decodeAudioData(ab); } catch (e) { audio = null; }
+  let acfg = null;
+  if (audio) for (const codec of ['mp4a.40.2', 'opus']) { const t = { codec, sampleRate: audio.sampleRate, numberOfChannels: Math.min(2, audio.numberOfChannels), bitrate: 192000 }; if ((await AudioEncoder.isConfigSupported(t)).supported) { acfg = t; break; } }
+  const target = new ArrayBufferTarget();
+  const muxer = new Muxer({ target, video: { codec: 'avc', width: W, height: H, frameRate: FPS }, ...(acfg ? { audio: { codec: acfg.codec === 'opus' ? 'opus' : 'aac', sampleRate: acfg.sampleRate, numberOfChannels: acfg.numberOfChannels } } : {}), fastStart: 'in-memory' });
+  let err = null; const enc = new VideoEncoder({ output: (ch, m) => muxer.addVideoChunk(ch, m), error: e => err = e }); enc.configure(cfg);
+  const f = new OffscreenCanvas(W, H), fx = f.getContext('2d'), N = Math.round(TOTAL * FPS);
+  for (let n = 0; n < N; n++) { await draw(fx, n / FPS); const vf = new VideoFrame(f, { timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(vf, { keyFrame: n % FPS === 0 }); vf.close(); if (enc.encodeQueueSize > 10) await new Promise(r => setTimeout(r, 5)); if (err) return 'err ' + err; }
+  await enc.flush();
+  let anote = 'no audio';
+  if (acfg) { const ae = new AudioEncoder({ output: (ch, m) => muxer.addAudioChunk(ch, m), error: e => err = e }); ae.configure(acfg);
+    const sr = audio.sampleRate, ch = acfg.numberOfChannels, total = Math.round(TOTAL * sr), fadeA = Math.round((audio.duration - .5) * sr), blk = 1024;
+    const chans = [...Array(ch)].map((_, i) => audio.getChannelData(i));
+    for (let s = 0; s < total; s += blk) { const n = Math.min(blk, total - s), buf = new Float32Array(n * ch);
+      for (let k = 0; k < ch; k++) for (let j = 0; j < n; j++) { const p = s + j; let v = p < chans[k].length ? chans[k][p] : 0; if (p > fadeA) v *= Math.max(0, 1 - (p - fadeA) / (.5 * sr)); buf[k * n + j] = v; }
+      const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: ch, timestamp: Math.round(s * 1e6 / sr), data: buf }); ae.encode(ad); ad.close(); }
+    await ae.flush(); anote = acfg.codec + ' ' + audio.duration.toFixed(2) + 's'; }
+  if (err) return 'err ' + err;
+  muxer.finalize(); window.OUT = new Uint8Array(target.buffer);
+  return `ok ${N} frames ${TOTAL}s ${(window.OUT.length / 1e6).toFixed(1)}MB audio:${anote}`;
+};
+window.chunk = (i, size) => { const a = window.OUT.subarray(i, i + size); let s = ''; for (let k = 0; k < a.length; k += 8192) s += String.fromCharCode.apply(null, a.subarray(k, k + 8192)); return btoa(s); };
+window.READY = true;
+</script>

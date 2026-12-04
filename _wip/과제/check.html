@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="960" height="540"></canvas>
+<script>const q=new URLSearchParams(location.search),v=document.createElement('video');v.muted=true;v.playsInline=true;v.src='./'+q.get('f');
+v.addEventListener('loadedmetadata',()=>{window.META=[v.duration,v.videoWidth,v.videoHeight];v.play()});
+const tick=()=>{if(v.currentTime>=+q.get('t')){v.pause();document.getElementById('c').getContext('2d').drawImage(v,0,0,960,540);window.DONE=[v.currentTime,v.webkitAudioDecodedByteCount]}else requestAnimationFrame(tick)};requestAnimationFrame(tick);</script>

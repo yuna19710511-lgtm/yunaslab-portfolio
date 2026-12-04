@@ -1,0 +1,12 @@
+<!DOCTYPE html><meta charset="utf-8"><script src="fr/times.js"></script><script>
+// 장면 전환(cut) + 기존 자막 위치 찾기
+(async()=>{const A=AIT.fr,N=A.times.length,c=new OffscreenCanvas(160,90),x=c.getContext('2d',{willReadFrequently:true}),s=new OffscreenCanvas(1280,720),sx=s.getContext('2d',{willReadFrequently:true});
+let prev=null;const cuts=[],subs=[];
+for(let i=0;i<N;i++){const im=new Image();im.src='fr/f'+String(i).padStart(5,'0')+'.jpg';await im.decode();
+x.drawImage(im,0,0,160,90);const d=x.getImageData(0,0,160,90).data;if(prev){let m=0;for(let k=0;k<d.length;k+=4)m+=Math.abs(d[k]-prev[k])+Math.abs(d[k+1]-prev[k+1])+Math.abs(d[k+2]-prev[k+2]);m/=160*90*3;if(m>28)cuts.push([+A.times[i].toFixed(2),Math.round(m)]);}prev=d;
+sx.drawImage(im,0,0);const r=sx.getImageData(380,600,520,90).data;let n=0,minx=1e9,maxx=0,miny=1e9,maxy=0;
+for(let k=0;k<r.length;k+=4){const R=r[k],Gg=r[k+1],B=r[k+2];if(R>170&&Gg>150&&B<120&&R-B>80){n++;const p=k/4,px=p%520,py=(p/520)|0;minx=Math.min(minx,px);maxx=Math.max(maxx,px);miny=Math.min(miny,py);maxy=Math.max(maxy,py);}}
+subs.push(n>40?[+A.times[i].toFixed(2),n,minx+380,maxx+380,miny+600,maxy+600]:null);}
+let runs=[],cur=null;subs.forEach((v,i)=>{if(v&&!cur)cur={a:v[0],x0:v[2],x1:v[3],y0:v[4],y1:v[5]};if(v&&cur){cur.b=v[0];cur.x0=Math.min(cur.x0,v[2]);cur.x1=Math.max(cur.x1,v[3]);cur.y0=Math.min(cur.y0,v[4]);cur.y1=Math.max(cur.y1,v[5]);}if(!v&&cur){runs.push(cur);cur=null}});if(cur)runs.push(cur);
+window.RES=JSON.stringify({cuts,runs});})();
+</script>
