@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>AI랑 하루 만에 유튜브 채널 만들기 (1인칭 시점)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap">
+<!-- YUNASLAB 두 번째 쇼츠: 오늘 실제 있었던 일(프로필 3트, 띄어쓰기, 자막 겹침, 크레딧)을 1인칭 대화 자막으로.
+     미리보기 ?t=초 / ?sheet=… / 음악 ?a=파일 / 변환: node K:/clade/tools/enc.mjs "http://localhost:8772/humor/humor.html?a=music.mp3" <out.mp4> -->
+<body style="margin:0;background:#000"><canvas id="c"></canvas>
+<script type="module">
+import { Muxer, ArrayBufferTarget } from './mp4-muxer.js';
+const W = 1080, H = 1920, FPS = 30, q = new URLSearchParams(location.search);
+await new Promise(r => { const s = document.createElement('script'); s.src = '../intro/c3_burst/times.js'; s.onload = r; s.onerror = r; document.head.appendChild(s); });
+const IMG = {}; for (const k of ['p_orange', 'p_crystal', 'p_y', 'channel', 'overlap_sheet']) { IMG[k] = new Image(); IMG[k].src = k + '.png'; await IMG[k].decode(); }
+await Promise.all(['800 60px "SUIT Variable"', '700 60px "SUIT Variable"', '900 60px "SUIT Variable"', '500 60px "Cormorant Garamond"'].map(f => document.fonts.load(f)));
+const BG = '#14111c', PURPLE = '#a78bfa', WHITE = '#f6f3fb';
+const clamp = x => Math.max(0, Math.min(1, x)), ease = t => 1 - Math.pow(1 - clamp(t), 3), back = t => { t = clamp(t); const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+// 장면: [길이, 그리기 함수]
+const S = [];
+const add = (d, f) => S.push({ d, f });
+// 말풍선: who 'ai' | 'me', 나타나는 시각
+function bubble(cx, u, at, who, text, y) { const a = u - at; if (a < 0) return; const s = back(a / .35);
+  cx.save(); cx.font = '800 54px "SUIT Variable"'; const tw = cx.measureText(text).width, bw = tw + 190, bh = 112;
+  const x = who === 'ai' ? 70 : W - 70 - bw; cx.translate(x + (who === 'ai' ? 0 : bw), y); cx.scale(s, s); cx.translate(-(who === 'ai' ? 0 : bw), 0);
+  cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 24; cx.fillStyle = who === 'ai' ? PURPLE : WHITE; cx.beginPath(); cx.roundRect(0, 0, bw, bh, 56); cx.fill(); cx.shadowBlur = 0;
+  cx.fillStyle = who === 'ai' ? '#1a1030' : '#111'; cx.font = '900 34px "SUIT Variable"'; cx.globalAlpha = .55; cx.fillText(who === 'ai' ? 'AI' : '나', 36, 70); cx.globalAlpha = 1;
+  cx.font = '800 54px "SUIT Variable"'; cx.fillText(text, 120, 76); cx.restore(); }
+function title(cx, u, text, y, size = 84, color = WHITE, at = 0) { const a = u - at; if (a < 0) return; cx.save(); cx.textAlign = 'center'; cx.globalAlpha = ease(a / .25);
+  cx.font = `900 ${size}px "SUIT Variable"`; cx.lineJoin = 'round'; cx.lineWidth = size * .16; cx.strokeStyle = '#000'; const yy = y + (1 - ease(a / .3)) * 20;
+  cx.strokeText(text, W / 2, yy); cx.fillStyle = color; cx.fillText(text, W / 2, yy); cx.restore(); }
+function pic(cx, im, u, cxp, cyp, size, round, shake = 0) { const s = back(u / .4) * size; cx.save(); cx.translate(cxp + Math.sin(u * 40) * shake, cyp);
+  if (round) { cx.beginPath(); cx.arc(0, 0, s / 2, 0, 6.283); cx.clip(); cx.drawImage(im, -s / 2, -s / 2, s, s); } else { const r = im.height / im.width; cx.beginPath(); cx.roundRect(-s / 2, -s * r / 2, s, s * r, 26); cx.clip(); cx.drawImage(im, -s / 2, -s * r / 2, s, s * r); }
+  cx.restore(); }
+function stamp(cx, u, at, text, color, x, y, rot) { const a = u - at; if (a < 0) return; const s = 1.6 - .6 * ease(a / .18); cx.save(); cx.translate(x, y); cx.rotate(rot); cx.scale(s, s); cx.globalAlpha = clamp(a / .1);
+  cx.font = '900 92px "SUIT Variable"'; const w = cx.measureText(text).width; cx.strokeStyle = color; cx.lineWidth = 9; cx.strokeRect(-w / 2 - 30, -70, w + 60, 118); cx.fillStyle = color; cx.textAlign = 'center'; cx.fillText(text, 0, 22); cx.restore(); }
+function bg(cx) { cx.fillStyle = BG; cx.fillRect(0, 0, W, H); const g = cx.createRadialGradient(W / 2, 800, 0, W / 2, 800, 900); g.addColorStop(0, 'rgba(124,92,200,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
+function tag(cx, n) { cx.save(); cx.font = '800 30px "SUIT Variable"'; cx.fillStyle = 'rgba(246,243,251,.55)'; cx.fillText('AI랑 채널 만들기 · 1인칭 시점', 60, 120); cx.textAlign = 'right'; cx.fillText(n, W - 60, 120); cx.restore(); }
+
+// 1. 오프닝
+add(2.2, (cx, u) => { bg(cx); title(cx, u, 'AI랑', 640, 120, WHITE); title(cx, u, '하루 만에', 790, 120, WHITE, .2); title(cx, u, '유튜브 채널 만들기', 940, 104, PURPLE, .4);
+  title(cx, u, '(1인칭 시점)', 1120, 64, WHITE, .8); });
+// 2. 주황 프로필
+add(2.8, (cx, u) => { bg(cx); tag(cx, '1트'); pic(cx, IMG.p_orange, u, W / 2, 760, 560, true); bubble(cx, u, .25, 'ai', '프로필 완성했어요!', 1180); bubble(cx, u, 1.25, 'me', '…주황 별루', 1340); stamp(cx, u, 1.7, '탈락', '#ff4d4d', W / 2, 760, -.18); });
+// 3. 크리스털 프로필
+add(2.8, (cx, u) => { bg(cx); tag(cx, '2트'); pic(cx, IMG.p_crystal, u, W / 2, 760, 560, true); bubble(cx, u, .25, 'ai', '그럼 홈페이지 크리스털로!', 1180); bubble(cx, u, 1.25, 'me', '달걀 같은데 🥚', 1340); stamp(cx, u, 1.7, '탈락', '#ff4d4d', W / 2, 760, .15); });
+// 4. Y 프로필
+add(2.0, (cx, u) => { bg(cx); tag(cx, '3트'); pic(cx, IMG.p_y, u, W / 2, 760, 560, true); title(cx, u, '3트 만에 합격', 1260, 104, WHITE, .3); stamp(cx, u, .7, '합격', '#4ade80', W / 2, 760, -.12); });
+// 5. 링크 빨간 줄
+add(3.0, (cx, u) => { bg(cx); tag(cx, '링크 넣기'); cx.save(); cx.fillStyle = '#26222f'; cx.beginPath(); cx.roundRect(90, 640, W - 180, 230, 28); cx.fill();
+  cx.font = '700 34px "SUIT Variable"'; cx.fillStyle = '#9a93a8'; cx.fillText('URL (필수 항목)', 140, 715);
+  cx.font = '700 46px "SUIT Variable"'; cx.fillStyle = WHITE; cx.fillText(' https://yunaslab.com', 130, 800);
+  const err = u > .4; cx.fillStyle = err ? '#ff4d4d' : '#6b6578'; cx.fillRect(130, 830, W - 260, err ? 6 : 3);
+  if (err) { cx.font = '700 32px "SUIT Variable"'; cx.fillStyle = '#ff4d4d'; cx.fillText('URL을 다시 확인하세요', 130, 930); }
+  if (u > 1.3) { const a = ease((u - 1.3) / .3); cx.globalAlpha = a; cx.strokeStyle = '#facc15'; cx.lineWidth = 7; cx.beginPath(); cx.arc(146, 785, 34 + 6 * Math.sin(u * 12), 0, 6.283); cx.stroke();
+    cx.beginPath(); cx.moveTo(146, 830); cx.lineTo(230, 1050); cx.stroke(); }
+  cx.restore(); title(cx, u, '범인: 띄어쓰기 한 칸', 1180, 88, '#facc15', 1.5); });
+// 6. 자막 겹침
+add(3.0, (cx, u) => { bg(cx); tag(cx, '과제 영상'); const im = IMG.overlap_sheet; cx.save(); const sw = 640, sh = 360, sx = 1280, sy = 360, dw = 940, dh = dw * sh / sw, x = (W - dw) / 2, y = 520;
+  cx.beginPath(); cx.roundRect(x, y, dw, dh, 20); cx.clip(); cx.globalAlpha = ease(u / .3); cx.drawImage(im, sx, sy + 30, sw, sh - 30, x, y, dw, dh); cx.restore();
+  bubble(cx, u, .3, 'ai', '완벽합니다 ✨', 1020); bubble(cx, u, 1.3, 'me', '맨 끝 자막 겹치는데?', 1180); });
+// 7. 크레딧
+add(2.4, (cx, u) => { bg(cx); tag(cx, '힉스필드'); const v = Math.round(232 - 30 * ease((u - .3) / 1.2)); cx.save(); cx.textAlign = 'center'; cx.font = '900 260px "SUIT Variable"'; cx.fillStyle = v < 232 ? '#ff8a8a' : WHITE; cx.fillText(String(v), W / 2 + Math.sin(u * 50) * (u > .3 && u < 1.5 ? 6 : 0), 900);
+  cx.font = '800 44px "SUIT Variable"'; cx.fillStyle = '#9a93a8'; cx.fillText('남은 크레딧', W / 2, 620); cx.restore(); title(cx, u, '크레딧 녹는 소리 💸', 1160, 92, WHITE, 1.0); });
+// 8. 완성
+add(3.0, async (cx, u) => { const A = window.AIT && window.AIT.c3_burst; if (A) { const t = 1.6 + u * .8; let i = 0; while (i + 1 < A.times.length && A.times[i + 1] <= t) i++; const im = new Image(); im.src = `../intro/c3_burst/f${String(i).padStart(5, '0')}.jpg`; await im.decode(); const sc = Math.max(W / A.W, H / A.H); cx.drawImage(im, W / 2 - A.W * sc / 2, H / 2 - A.H * sc / 2, A.W * sc, A.H * sc); cx.fillStyle = 'rgba(10,6,20,.45)'; cx.fillRect(0, 0, W, H); } else bg(cx);
+  const im = IMG.channel; cx.save(); const dw = 960, sh = 470, dh = dw * sh / 1440 * 1.0, s = back(u / .45); cx.translate(W / 2, 830); cx.scale(s, s); cx.shadowColor = 'rgba(0,0,0,.6)'; cx.shadowBlur = 50; cx.beginPath(); cx.roundRect(-dw / 2, -dh / 2, dw, dh, 24); cx.clip(); cx.drawImage(im, 300, 50, 1080, sh, -dw / 2, -dh / 2, dw, dh); cx.restore();
+  title(cx, u, '그래도… 완성 🎬', 1260, 104, WHITE, .5); });
+// 9. 끝
+add(2.6, (cx, u) => { bg(cx); title(cx, u, '다음 편:', 640, 72, '#9a93a8'); title(cx, u, 'AI가 또 뭘 틀릴까', 770, 100, WHITE, .2);
+  cx.save(); cx.globalAlpha = ease((u - .7) / .4); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = '500 140px "Cormorant Garamond"'; const wY = cx.measureText('YUNAS').width, wL = cx.measureText('LAB').width, x0 = W / 2 - (wY + wL) / 2; cx.textAlign = 'left';
+  cx.fillStyle = WHITE; cx.fillText('YUNAS', x0, 1080); cx.lineWidth = 2.4; cx.strokeStyle = PURPLE; cx.shadowColor = 'rgba(167,139,250,.9)'; cx.shadowBlur = 22; cx.strokeText('LAB', x0 + wY, 1080); cx.restore();
+  title(cx, u, '@yunaslab_ai', 1240, 56, PURPLE, 1.0); });
+let acc = 0; S.forEach(s => { s.at = acc; acc += s.d; }); const TOTAL = acc;
+async function draw(cx, t) { const s = S.find(s => t >= s.at && t < s.at + s.d) || S[S.length - 1]; const u = t - s.at; cx.save(); await s.f(cx, u); cx.restore();
+  const p = Math.min(t - s.at, s.at + s.d - t); if (p < .06) { cx.fillStyle = `rgba(255,255,255,${(1 - p / .06) * .25})`; cx.fillRect(0, 0, W, H); } // 컷 전환 번쩍
+  cx.fillStyle = PURPLE; cx.fillRect(0, 0, W * t / TOTAL, 6); }
+const c = document.getElementById('c');
+if (q.get('sheet')) { const ts = q.get('sheet').split(',').map(Number), cols = 4, sw = 270, sh = 480; c.width = cols * sw; c.height = Math.ceil(ts.length / cols) * sh; const cx = c.getContext('2d'), f = new OffscreenCanvas(W, H), fx = f.getContext('2d');
+  for (let i = 0; i < ts.length; i++) { await draw(fx, ts[i]); cx.drawImage(f, (i % cols) * sw, ((i / cols) | 0) * sh, sw, sh); cx.fillStyle = '#ff0'; cx.font = '22px sans-serif'; cx.fillText(ts[i] + 's', (i % cols) * sw + 6, ((i / cols) | 0) * sh + 24); } window.SHOWN = true; }
+else { c.width = W; c.height = H; await draw(c.getContext('2d'), +(q.get('t') || 3)); window.SHOWN = true; }
+window.TOTAL = TOTAL;
+window.encode = async () => { const cfg = { codec: 'avc1.640032', width: W, height: H, bitrate: 12e6, framerate: FPS };
+  let audio = null, acfg = null; if (q.get('a')) { try { audio = await new AudioContext().decodeAudioData(await (await fetch(q.get('a'))).arrayBuffer()); } catch (e) { return 'audio decode fail ' + e; }
+    for (const codec of ['mp4a.40.2', 'opus']) { const t = { codec, sampleRate: audio.sampleRate, numberOfChannels: Math.min(2, audio.numberOfChannels), bitrate: 192000 }; if ((await AudioEncoder.isConfigSupported(t)).supported) { acfg = t; break; } } }
+  const target = new ArrayBufferTarget(), muxer = new Muxer({ target, video: { codec: 'avc', width: W, height: H, frameRate: FPS }, ...(acfg ? { audio: { codec: acfg.codec === 'opus' ? 'opus' : 'aac', sampleRate: acfg.sampleRate, numberOfChannels: acfg.numberOfChannels } } : {}), fastStart: 'in-memory' });
+  let err = null; const enc = new VideoEncoder({ output: (ch, m) => muxer.addVideoChunk(ch, m), error: e => err = e }); enc.configure(cfg);
+  const f = new OffscreenCanvas(W, H), fx = f.getContext('2d'), N = Math.round(TOTAL * FPS);
+  for (let n = 0; n < N; n++) { await draw(fx, n / FPS); const vf = new VideoFrame(f, { timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS) }); enc.encode(vf, { keyFrame: n % FPS === 0 }); vf.close(); if (enc.encodeQueueSize > 10) await new Promise(r => setTimeout(r, 5)); if (err) return 'err ' + err; }
+  await enc.flush();
+  if (acfg) { const ae = new AudioEncoder({ output: (ch, m) => muxer.addAudioChunk(ch, m), error: e => err = e }); ae.configure(acfg); const sr = audio.sampleRate, ch = acfg.numberOfChannels, total = Math.round(TOTAL * sr), fade = Math.round((TOTAL - .8) * sr), chans = [...Array(ch)].map((_, i) => audio.getChannelData(Math.min(i, audio.numberOfChannels - 1)));
+    for (let s = 0; s < total; s += 1024) { const n = Math.min(1024, total - s), buf = new Float32Array(n * ch); for (let k = 0; k < ch; k++) for (let j = 0; j < n; j++) { const p = s + j; let v = p < chans[k].length ? chans[k][p] : 0; if (p > fade) v *= Math.max(0, 1 - (p - fade) / (.8 * sr)); buf[k * n + j] = v * .9; }
+      const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: ch, timestamp: Math.round(s * 1e6 / sr), data: buf }); ae.encode(ad); ad.close(); } await ae.flush(); }
+  if (err) return 'err ' + err; muxer.finalize(); window.OUT = new Uint8Array(target.buffer); return `ok ${N} frames ${TOTAL.toFixed(1)}s ${(window.OUT.length / 1e6).toFixed(1)}MB audio:${acfg ? acfg.codec : 'none'}`; };
+window.chunk = (i, size) => { const a = window.OUT.subarray(i, i + size); let s = ''; for (let k = 0; k < a.length; k += 8192) s += String.fromCharCode.apply(null, a.subarray(k, k + 8192)); return btoa(s); };
+window.READY = true;
+</script>
