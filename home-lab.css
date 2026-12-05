@@ -309,3 +309,17 @@
 .site-footer .foot-r { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
 .site-footer .foot-yt { color: #c4b5fd; text-decoration: none; letter-spacing: .5px; }
 .site-footer .foot-yt:hover { color: #fff; }
+
+/* 2026-12-05: 인트로 "Creative Portfolio"를 필기체 → 메인 제목 서체(Cormorant Garamond)로 */
+.site-intro .intro-script {
+  font-family: 'Cormorant Garamond', Georgia, serif !important; font-weight: 500 !important; font-style: normal !important;
+  font-size: clamp(22px, 2.8vw, 38px); letter-spacing: .14em !important; line-height: 1.2; margin-top: 4px;
+}
+/* 2026-12-05: 메인 다이얼 크게 (PC 168→250px, 모바일 124→185px) */
+.lab-dial { width: 250px; height: 250px; }
+.lab-dial-hint { font-size: 13px; }
+@media (max-width: 720px) {
+  .lab-dial { width: 185px; height: 185px; }
+  .lab-dial-hint { font-size: 12px; }
+  .lab-desc { word-break: keep-all; }
+}
