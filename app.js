@@ -12,6 +12,8 @@ const external={
   channel:'https://www.youtube.com/@yunaslab_ai',
   /* 재단노트는 이용권 판매 앱 → 앱 주소는 넣지 않음. 12/3: 크몽 대신 재단노트 소개 랜딩페이지로 연결(랜딩의 '이용권 받기'가 크몽으로 감) (12/3 사용자 결정: 화면에 '판매 중'·'크몽' 문구는 쓰지 않고 '자세한 내용 확인하기'로만). Google Play 승인되면 버튼 추가 */
   cuttingShop:'https://yuna19710511-lgtm.github.io/jaedannote-landing/',
+  /* 12/4 Google Play 승인 (12/6 사용자 확인) */
+  cuttingPlay:'https://play.google.com/store/apps/details?id=com.iljaltools.jaedannote',
   youtube:'https://youtube-analyzer-kr.netlify.app/',
   qr:'https://qr-maker-kr.netlify.app/',
   moviemind:'https://moviemind-ai-ai-movie-curator-632730400153.us-west1.run.app/',
@@ -36,7 +38,7 @@ const FILMS=[
  {id:'beyond',title:'BEYOND THE SCREEN',tag:'AI MOVIE TRAILER',text:'현실과 스크린 속 세계의 경계를 넘나드는 영화 예고편',image:'./beyond-the-screen.webp',target:'works/video/beyond'}
 ];
 const APPS=[
- {id:'cutting',title:'AI 재단노트',tag:'CUTTING / WORKFLOW',text:'재단 계획을 정리하는 작업용 도구',image:'thumbnail_02_cutting_original.webp',preview:'cutting_measure.webp',desc:'판재 규격과 재단 조건을 입력하면 부품 배치와 재단 계획을 정리해 주는 업무용 앱입니다. 작업 기록 저장, 업체 설정, 폰·PC 동시 사용을 지원합니다.',url:null,status:null,shop:external.cuttingShop},
+ {id:'cutting',title:'AI 재단노트',tag:'CUTTING / WORKFLOW',text:'재단 계획을 정리하는 작업용 도구',image:'thumbnail_02_cutting_original.webp',preview:'cutting_measure.webp',desc:'판재 규격과 재단 조건을 입력하면 부품 배치와 재단 계획을 정리해 주는 업무용 앱입니다. 작업 기록 저장, 업체 설정, 폰·PC 동시 사용을 지원합니다.',url:null,status:null,shop:external.cuttingShop,play:external.cuttingPlay},
  {id:'youtube',title:'유튜브 영상 분석기',tag:'VIDEO CONTENT ANALYSIS',text:'영상 내용 요약·핵심 포인트·질문',image:'app_youtube.webp',preview:'app_youtube.webp',desc:'영상 주소를 바탕으로 실제 영상 내용을 분석해 요약과 핵심 포인트를 확인하는 도구입니다. 채널 조회수나 구독자 통계 분석기가 아닙니다.',url:external.youtube},
  {id:'qr',title:'QR코드 생성기',tag:'UTILITY',text:'주소를 QR코드로 변환하는 도구',image:'qr_crystal.webp',preview:'qr_laptop.webp',desc:'주소와 텍스트를 QR코드로 만들어 활용할 수 있는 도구입니다.',url:external.qr},
  {id:'moviemind',title:'MovieMind.AI',tag:'AI MOVIE CURATOR',text:'기분에서 시작하는 영화 추천',image:'app_moviemind.webp',preview:'app_moviemind.webp',desc:'지금의 기분과 취향을 바탕으로 보고 싶은 영화를 찾아보는 AI 영화 추천 프로젝트입니다.',url:external.moviemind},
@@ -198,15 +200,15 @@ function hanok(){
   <div class="detail-return">${back('works/video','AI 영상 제작 목록으로 돌아가기')}</div></div>`;
 }
 function appDetail(kind,id){
- let entry=null,title='',preview='',description='',url=null,tag='PROJECT',status=null,shopLink=false;
+ let entry=null,title='',preview='',description='',url=null,tag='PROJECT',status=null,shopLink=false,play=null;
  const backPath=(kind==='manse'||kind==='recipe'||kind==='web')?'works':kind==='apps'?'works/apps':'works/'+kind;
  const backTitle=kind==='apps'?'앱·프로그램 제작 목록으로 돌아가기':kind==='web'?'WORKS 전체로 돌아가기':(kind==='manse'||kind==='recipe')?'WORKS 전체로 돌아가기':'WORKS 전체로 돌아가기';
- if(kind==='apps'){entry=APPS.find(x=>x.id===id);if(!entry)return notFound(); ({title,desc:description,preview,url,tag,status}=entry);if(entry.shop){url=entry.shop;shopLink=true;}}
+ if(kind==='apps'){entry=APPS.find(x=>x.id===id);if(!entry)return notFound(); ({title,desc:description,preview,url,tag,status}=entry);if(entry.shop){url=entry.shop;shopLink=true;}play=entry.play||null;}
  if(kind==='web'&&id==='sdhaus'){title='SD HAUS';description='실제 제작한 인테리어 자재 브랜드 홈페이지입니다.';preview='web_devices.webp';url=external.website;tag='WEBSITE';}
  if(kind==='manse'&&id==='app'){title='만세력';description='2026년 새로 구성한 명리 학습용 만세력입니다. 양력·음력·윤달·출생 시각을 입력하면 사주 원국과 오행·십성·대운·세운·월운을 살펴볼 수 있습니다. 《연해자평》《삼명통회》《적천수》《자평진전》《궁통보감》의 주요 관점을 참고한 해설과 다중 인물 저장 기능을 제공합니다. 절기 경계와 해석은 정밀 검증이 필요한 참고용입니다.';preview='thumbnail_04_manse.webp';url='manse-2026.html';tag='FOUR PILLARS / NEW 2026';}
  if(kind==='recipe'&&id==='app'){title='냉장고 털기 AI';description='냉장고에 있는 재료를 바탕으로 가능한 요리를 찾아보는 AI 레시피 앱입니다.';preview='thumbnail_05_recipe.webp';url=external.recipe;tag='RECIPE WEB APP';}
  if(!title)return notFound();
- return `<div class="page detail-page">${back(backPath,backTitle)}<header class="detail-top"><div class="section-overline">03 / WORKS · ${esc(tag)}</div><h1>${esc(title)}</h1></header><div class="app-detail ${kind==='manse'||kind==='recipe'?'equal-panels':''}"><div class="app-preview">${img(preview,title+' 승인된 실제 화면')}</div><div class="app-description"><div class="eyebrow">PROJECT OVERVIEW</div><h2>${esc(title)}</h2><p>${esc(description)}</p>${url?ext(url,shopLink?'자세한 내용 확인하기':kind==='manse'?'새 만세력 실행하기':'실제 서비스 열기'):`<div class="meta-row"><span class="meta-tag">${esc(status||'외부 실행 링크 미제공')}</span></div>`}<p class="small-note">${shopLink?'새 탭에서 자세한 소개 페이지가 열립니다.':url?'새 탭에서 실제 사이트 또는 프로그램이 열립니다.':status?'판매 중인 서비스라 이 페이지에서는 소개만 합니다.':'공개된 실행 주소가 확인되기 전에는 작동하지 않는 링크를 만들지 않습니다.'}</p>${back(backPath,backTitle)}</div></div></div>`;
+ return `<div class="page detail-page">${back(backPath,backTitle)}<header class="detail-top"><div class="section-overline">03 / WORKS · ${esc(tag)}</div><h1>${esc(title)}</h1></header><div class="app-detail ${kind==='manse'||kind==='recipe'?'equal-panels':''}"><div class="app-preview">${img(preview,title+' 승인된 실제 화면')}</div><div class="app-description"><div class="eyebrow">PROJECT OVERVIEW</div><h2>${esc(title)}</h2><p>${esc(description)}</p>${play?`<div style="display:flex;flex-wrap:wrap;gap:10px">${ext(play,'Google Play에서 받기')}${ext(url,'자세한 내용 확인하기','secondary-button')}</div>`:url?ext(url,shopLink?'자세한 내용 확인하기':kind==='manse'?'새 만세력 실행하기':'실제 서비스 열기'):`<div class="meta-row"><span class="meta-tag">${esc(status||'외부 실행 링크 미제공')}</span></div>`}<p class="small-note">${shopLink?'새 탭에서 자세한 소개 페이지가 열립니다.':url?'새 탭에서 실제 사이트 또는 프로그램이 열립니다.':status?'판매 중인 서비스라 이 페이지에서는 소개만 합니다.':'공개된 실행 주소가 확인되기 전에는 작동하지 않는 링크를 만들지 않습니다.'}</p>${back(backPath,backTitle)}</div></div></div>`;
 }
 /* 12/3 TOOLS — 검정·은빛. 큰 TOOLKIT 제목 + 도구 이름이 흐르는 띠 + 분야별 줄(마우스 올리면 도구 버튼이 밝아짐). 스타일 home-lab.css .tl-* */
 function tools(){
