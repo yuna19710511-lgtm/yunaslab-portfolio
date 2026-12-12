@@ -159,8 +159,10 @@ const FEATURED=[
 ];
 const OUTLINKS=[
  {name:'YouTube',text:'@yunaslab_ai',url:external.channel},
- {name:'크몽',text:'웹앱·제작 서비스',url:null} /* TODO: 크몽 링크 입력 (노출 여부 결정 후) */
- /* TODO: 아마존 컬러링북 2권 — 보류. 링크가 정해지면 {name:'아마존',text:'컬러링북 2권',url:'...'} 추가 */
+ {name:'YouTube',text:'@KoreanHanokKitchen',url:external.hanok},
+ {name:'Amazon',text:'컬러링북 1권 · Korean Folk Art',url:'https://www.amazon.com/dp/B0HV4LHD6W'},
+ {name:'Amazon',text:'컬러링북 2권 · Seoul in Color & Line',url:'https://www.amazon.com/dp/B0HV4MW4VJ'}
+ /* 12/12 크몽 칸은 넣지 않음 (12/3 '화면에 크몽 문구 안 쓰기' 유지, 재단노트는 대표작 카드로 연결) */
 ];
 function home(){
  const nWorks=FILMS.length+APPS.length+3, nSongs=typeof MUSIC_CATS!=='undefined'?MUSIC_CATS.reduce((n,c)=>n+c.tracks.length,0):93, nTools=TOOLS.reduce((n,[,...l])=>n+l.length,0);
