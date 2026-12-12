@@ -149,9 +149,42 @@ function about(){
  <div class="ab-cta"><a href="${route('works')}">WORKS 살펴보기 →</a><a href="${route('home')}">AI LAB으로 돌아가기</a><a class="ab-yt" href="${external.channel}" target="_blank" rel="noopener noreferrer" aria-label="유튜브 YUNASLAB 채널 열기 (새 창)">▶ YouTube 채널 ↗</a></div>
  </div></div>`;
 }
-/* 12/3 새 HOME: AI Lab 히어로 (파티클 포털 + 떠다니는 큐브 코어 + 다이얼). 그리기는 home-lab.js */
+/* 12/12 HOME = 잡지 표지(런칭) → 목차(대표작·외부 링크·문의). 표지는 여백 그대로, 정보는 두 번째 화면에만.
+   파티클·다이얼 그리기는 home-lab.js, 두 번째 화면 스타일은 home-index.css */
+const CONTACT={email:'yuna511@naver.com',href:'mailto:yuna511@naver.com?subject=%5BYUNASLAB%5D%20%EC%9E%91%EC%97%85%20%EB%AC%B8%EC%9D%98'};
+const FEATURED=[
+ {title:'한옥 쇼츠',field:'AI 영상 제작',text:'기획 · 생성 · 편집',image:'hanok_thumb_longform_1456.webp',path:'works/video/hanok'},
+ {title:'재단 최적화 프로그램',field:'앱·프로그램 제작',text:'실제로 쓰는 웹앱',image:'thumbnail_02_cutting_original.webp',path:'works/apps/cutting'},
+ {title:'SD HAUS',field:'홈페이지 제작',text:'클라이언트 납품 경험',image:'sdhaus.webp',path:'works/web/sdhaus'}
+];
+const OUTLINKS=[
+ {name:'YouTube',text:'@yunaslab_ai',url:external.channel},
+ {name:'크몽',text:'웹앱·제작 서비스',url:null} /* TODO: 크몽 링크 입력 (노출 여부 결정 후) */
+ /* TODO: 아마존 컬러링북 2권 — 보류. 링크가 정해지면 {name:'아마존',text:'컬러링북 2권',url:'...'} 추가 */
+];
 function home(){
- return `<div class="page lab-home"><section class="lab-hero" aria-label="YUNASLAB AI Lab"><div class="lab-canvas" aria-hidden="true"></div><div class="lab-copy"><div class="lab-eyebrow">YUNASLAB · AI CREATIVE LAB</div><h1 class="lab-title">YUNAS<span>LAB</span></h1><p class="lab-sub">AI로 기획하고, 만들고, 연결합니다.</p><a class="lab-about" href="${route('about')}">ABOUT →</a></div><div class="lab-control"><div class="lab-panel" aria-live="polite"><span class="lab-tag"></span><strong class="lab-name"></strong><p class="lab-desc"></p><a class="lab-open" href="${route('works')}">열어보기 →</a></div><div class="lab-dial" role="slider" tabindex="0" aria-label="작업 고르기 다이얼"><svg viewBox="0 0 200 200" aria-hidden="true"></svg><span class="lab-dial-hint">DRAG</span></div></div></section></div>`;
+ const nWorks=FILMS.length+APPS.length+3, nSongs=typeof MUSIC_CATS!=='undefined'?MUSIC_CATS.reduce((n,c)=>n+c.tracks.length,0):93, nTools=TOOLS.reduce((n,[,...l])=>n+l.length,0);
+ const cards=FEATURED.map(f=>`<a class="hx-card" href="${route(f.path)}" aria-label="${esc(f.title)} 보기"><figure>${img(f.image,f.title+' 대표 이미지','loading="lazy"')}</figure><div class="hx-card-body"><small>${esc(f.field)}</small><strong>${esc(f.title)}</strong><p>${esc(f.text)}</p></div><span class="hx-arrow" aria-hidden="true">→</span></a>`).join('');
+ const links=OUTLINKS.map(l=>l.url?`<a class="hx-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><strong>${esc(l.name)}</strong><span>${esc(l.text)}</span><i aria-hidden="true">↗</i></a>`:`<div class="hx-link is-todo"><strong>${esc(l.name)}</strong><span>${esc(l.text)}</span><em>링크 준비 중</em></div>`).join('');
+ return `<div class="page lab-home">
+ <section class="lab-hero lab-cover" aria-label="YUNASLAB 표지"><div class="lab-canvas" aria-hidden="true"></div>
+  <button class="cover-contact" type="button" data-contact>문의</button>
+  <div class="cover-center"><div class="lab-eyebrow">YUNASLAB · AI CREATIVE LAB</div><h1 class="lab-title">YUNAS<span>LAB</span></h1><p class="lab-sub">AI로 기획하고, 만들고, 연결합니다.</p></div>
+  <div class="cover-foot"><span class="cover-name">SOHN YUNA</span><button class="cover-enter" type="button" data-enter>눌러서 들어가기 <i aria-hidden="true">↓</i></button></div>
+ </section>
+ <section class="home-index" id="home-index" aria-labelledby="hx-title"><div class="hx-wrap">
+  <div class="hx-top">
+   <div class="hx-head"><div class="hx-eyebrow">INDEX</div><h2 id="hx-title" class="hx-title">영상 · 앱 · 홈페이지 · 음악까지,<br>직접 만든 작업을 모았습니다.</h2><p class="hx-count">작업 ${nWorks}개 · AI 음악 ${nSongs}곡 · 사용 도구 ${nTools}개</p>
+    <nav class="hx-chips" aria-label="분야"><a href="${route('works/video')}">AI 영상 <b>${FILMS.length}</b></a><a href="${route('works/apps')}">앱·프로그램 <b>${APPS.length}</b></a><a href="${route('works/web/sdhaus')}">홈페이지 제작</a><a href="${route('music')}">AI 음악 <b>${nSongs}곡</b></a></nav></div>
+   <div class="lab-control"><div class="lab-panel" aria-live="polite"><span class="lab-tag"></span><strong class="lab-name"></strong><p class="lab-desc"></p><a class="lab-open" href="${route('works')}">열어보기 →</a></div><div class="lab-dial" role="slider" tabindex="0" aria-label="작업 고르기 다이얼"><svg viewBox="0 0 200 200" aria-hidden="true"></svg><span class="lab-dial-hint">DRAG</span></div></div>
+  </div>
+  <div class="hx-sec-head"><h3>대표작</h3></div>
+  <div class="hx-featured">${cards}</div>
+  <a class="hx-more" href="${route('works')}">전체 WORKS 보기 →</a>
+  <div class="hx-sec-head"><h3>여기서도 만날 수 있어요</h3></div>
+  <div class="hx-links">${links}</div>
+  <div class="hx-contact"><div><h3>문의</h3></div><div class="hx-contact-act"><button class="hx-contact-btn" type="button" data-contact>문의하기 →</button><span class="hx-mail">${esc(CONTACT.email)}</span></div></div>
+ </div></section></div>`;
 }
 /* WORKS 상위 카테고리: 이미지 없는 컬러 블록 카드 (HOME 대표 카드는 card() 그대로) */
 function categoryCard(item,i){
@@ -208,7 +241,7 @@ function appDetail(kind,id){
  if(kind==='manse'&&id==='app'){title='만세력';description='2026년 새로 구성한 명리 학습용 만세력입니다. 양력·음력·윤달·출생 시각을 입력하면 사주 원국과 오행·십성·대운·세운·월운을 살펴볼 수 있습니다. 《연해자평》《삼명통회》《적천수》《자평진전》《궁통보감》의 주요 관점을 참고한 해설과 다중 인물 저장 기능을 제공합니다. 절기 경계와 해석은 정밀 검증이 필요한 참고용입니다.';preview='thumbnail_04_manse.webp';url='manse-2026.html';tag='FOUR PILLARS / NEW 2026';}
  if(kind==='recipe'&&id==='app'){title='냉장고 털기 AI';description='냉장고에 있는 재료를 바탕으로 가능한 요리를 찾아보는 AI 레시피 앱입니다.';preview='thumbnail_05_recipe.webp';url=external.recipe;tag='RECIPE WEB APP';}
  if(!title)return notFound();
- return `<div class="page detail-page">${back(backPath,backTitle)}<header class="detail-top"><div class="section-overline">03 / WORKS · ${esc(tag)}</div><h1>${esc(title)}</h1></header><div class="app-detail ${kind==='manse'||kind==='recipe'?'equal-panels':''}"><div class="app-preview">${img(preview,title+' 승인된 실제 화면')}</div><div class="app-description"><div class="eyebrow">PROJECT OVERVIEW</div><h2>${esc(title)}</h2><p>${esc(description)}</p>${play?`<div style="display:flex;flex-wrap:wrap;gap:10px">${ext(play,'Google Play에서 받기')}${ext(url,'자세한 내용 확인하기','secondary-button')}</div>`:url?ext(url,shopLink?'자세한 내용 확인하기':kind==='manse'?'새 만세력 실행하기':'실제 서비스 열기'):`<div class="meta-row"><span class="meta-tag">${esc(status||'외부 실행 링크 미제공')}</span></div>`}<p class="small-note">${shopLink?'새 탭에서 자세한 소개 페이지가 열립니다.':url?'새 탭에서 실제 사이트 또는 프로그램이 열립니다.':status?'판매 중인 서비스라 이 페이지에서는 소개만 합니다.':'공개된 실행 주소가 확인되기 전에는 작동하지 않는 링크를 만들지 않습니다.'}</p>${back(backPath,backTitle)}</div></div></div>`;
+ return `<div class="page detail-page">${back(backPath,backTitle)}<header class="detail-top"><div class="section-overline">03 / WORKS · ${esc(tag)}</div><h1>${esc(title)}</h1></header><div class="app-detail ${kind==='manse'||kind==='recipe'?'equal-panels':''}"><div class="app-preview">${img(preview,title+' 승인된 실제 화면')}</div><div class="app-description"><div class="eyebrow">PROJECT OVERVIEW</div><h2>${esc(title)}</h2><p>${esc(description)}</p>${play?`<div style="display:flex;flex-wrap:wrap;gap:10px">${ext(play,'Google Play에서 받기')}${ext(url,'자세한 내용 확인하기','secondary-button')}</div>`:url?ext(url,shopLink?'자세한 내용 확인하기':kind==='manse'?'새 만세력 실행하기':'실제 서비스 열기'):`<div class="meta-row"><span class="meta-tag">${esc(status||'외부 실행 링크 미제공')}</span></div>`}<p class="small-note">${shopLink?'새 탭에서 자세한 소개 페이지가 열립니다.':url?'새 탭에서 실제 사이트 또는 프로그램이 열립니다.':status?'':'공개된 실행 주소가 확인되기 전에는 작동하지 않는 링크를 만들지 않습니다.'}</p>${back(backPath,backTitle)}</div></div></div>`;
 }
 /* 12/3 TOOLS — 검정·은빛. 큰 TOOLKIT 제목 + 도구 이름이 흐르는 띠 + 분야별 줄(마우스 올리면 도구 버튼이 밝아짐). 스타일 home-lab.css .tl-* */
 function tools(){
@@ -235,7 +268,7 @@ function render(){
  else if(head==='music'&&tail.length===1&&typeof MusicRoom!=='undefined')html=MusicRoom.category(tail[0]);
  else if(head==='tools')html=tools();
  else html=notFound();
- app.innerHTML=html;navActive();
+ app.innerHTML=html;navActive();document.body.classList.toggle('is-home',!head||head==='home');coverCheck();
  {const fa=app.querySelector('.flow-track a.active');if(fa){const t=fa.parentElement;t.scrollLeft=fa.offsetLeft-(t.clientWidth-fa.offsetWidth)/2;}} /* 모바일 가로 Page Flow: 현재 위치를 가운데로 */
  menu.hidden=true;menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-label','메뉴 열기');
  if(window.scrollY>0)window.scrollTo({top:0,behavior:'instant'});
@@ -253,7 +286,22 @@ function openFood(id){
  dialog.showModal();
  dialogVideo.play().catch(()=>{/* user can press native play */});
 }
+function coverCheck(){document.body.classList.toggle('past-cover',!document.body.classList.contains('is-home')||window.scrollY>innerHeight*.6)}
+addEventListener('scroll',coverCheck,{passive:true});addEventListener('resize',coverCheck);
+/* 문의 창: 주소 복사 · Gmail 웹 · 메일 앱 */
+const contactDlg=document.getElementById('contact-dialog');
+if(contactDlg){
+document.addEventListener('click',e=>{if(e.target.closest('[data-contact]')){e.preventDefault();menu.hidden=true;contactDlg.showModal();}});
+contactDlg.querySelector('.cd-close').addEventListener('click',()=>contactDlg.close());
+contactDlg.addEventListener('click',e=>{if(e.target===contactDlg)contactDlg.close();});
+contactDlg.querySelector('.cd-copy').addEventListener('click',async e=>{
+ const b=e.currentTarget;
+ try{await navigator.clipboard.writeText(CONTACT.email);}catch(_){const r=document.createRange();r.selectNodeContents(contactDlg.querySelector('.cd-mail'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);document.execCommand('copy');}
+ b.textContent='복사했어요 ✓';setTimeout(()=>b.textContent='주소 복사',1800);
+});
+}
 app.addEventListener('click',e=>{
+ if(e.target.closest('[data-enter]')){const t=document.getElementById('home-index');if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return;}
  const filter=e.target.closest('[data-filter]');
  if(filter){currentFilter=filter.dataset.filter;render();return;}
  const food=e.target.closest('[data-food]');if(food){openFood(food.dataset.food);return;}

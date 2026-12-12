@@ -28,14 +28,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>try{if(sessionStorage.getItem('yunaslab-intro-20261127'))document.documentElement.classList.add('intro-seen');else sessionStorage.setItem('yunaslab-intro-20261127','1')}catch(e){}</script>
   <link rel="stylesheet" href="styles.css?v=20261202-detail">
   <link rel="stylesheet" href="music-room.css">
   <link rel="stylesheet" href="home-lab.css?v=20261205-dial2">
+  <link rel="stylesheet" href="home-index.css?v=1212c">
 </head>
 <body>
-  <div class="site-intro" aria-hidden="true"><div class="intro-center"><span class="intro-brand">YUNASLAB</span><span class="intro-script">Creative Portfolio</span></div></div>
-  <script src="intro-stars.js?v=20261202e"></script>
   <a class="skip-link" href="#app">본문 바로가기</a>
   <div class="site-frame">
     <header class="site-header">
@@ -47,13 +45,14 @@
         <a href="#/music" data-nav="music">AI 음악 감상실</a>
         <a href="#/tools" data-nav="tools">TOOLS</a>
       </nav>
+      <button class="nav-contact" type="button" data-contact>문의하기</button>
       <button id="mobile-menu-button" class="mobile-menu-button" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="메뉴 열기">
         <span></span><span></span><span></span>
       </button>
     </header>
     <nav class="tab-nav" aria-label="모바일 탭 메뉴"><a href="#/home" data-nav="home">HOME</a><a href="#/about" data-nav="about">ABOUT</a><a href="#/works" data-nav="works">WORKS</a><a href="#/music" data-nav="music">AI 음악 감상실</a><a href="#/tools" data-nav="tools">TOOLS</a></nav>
     <nav id="mobile-nav" class="mobile-nav" aria-label="모바일 메뉴" hidden>
-      <a href="#/home">HOME</a><a href="#/about">ABOUT</a><a href="#/works">WORKS</a><a href="#/music">AI 음악 감상실</a><a href="#/tools">TOOLS</a>
+      <a href="#/home">HOME</a><a href="#/about">ABOUT</a><a href="#/works">WORKS</a><a href="#/music">AI 음악 감상실</a><a href="#/tools">TOOLS</a><button class="mobile-contact" type="button" data-contact>문의하기</button>
     </nav>
     <main id="app" tabindex="-1" aria-live="polite"></main>
     <footer class="site-footer"><span>© 2026 YUNASLAB · Sohn Yuna</span><span class="foot-r"><a class="foot-yt" href="https://www.youtube.com/@yunaslab_ai" target="_blank" rel="noopener noreferrer" aria-label="유튜브 YUNASLAB 채널 (새 창)">▶ YouTube</a><span>AI로 기획하고, 만들고, 연결합니다.</span></span></footer>
@@ -62,10 +61,22 @@
     <div class="dialog-top"><strong id="dialog-title"></strong><button id="dialog-close" type="button" aria-label="영상 닫기">닫기 ✕</button></div>
     <video id="dialog-video" controls playsinline preload="none"></video>
   </dialog>
+  <!-- 12/12 문의: 메일 프로그램이 없는 PC에서 '연결 프로그램' 창이 뜨지 않도록 주소 복사 / Gmail 웹으로 -->
+  <dialog id="contact-dialog" class="contact-dialog" aria-labelledby="contact-title">
+    <button class="cd-close" type="button" aria-label="닫기">✕</button>
+    <div class="cd-eyebrow">YUNASLAB · CONTACT</div>
+    <h2 id="contact-title">문의</h2>
+    <p class="cd-mail">yuna511@naver.com</p>
+    <div class="cd-acts">
+      <button class="cd-copy" type="button">주소 복사</button>
+      <a class="cd-gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=yuna511@naver.com&amp;su=%5BYUNASLAB%5D%20%EC%9E%91%EC%97%85%20%EB%AC%B8%EC%9D%98" target="_blank" rel="noopener noreferrer">Gmail로 보내기 ↗</a>
+    </div>
+    <a class="cd-app" href="mailto:yuna511@naver.com?subject=%5BYUNASLAB%5D%20%EC%9E%91%EC%97%85%20%EB%AC%B8%EC%9D%98">메일 앱으로 보내기</a>
+  </dialog>
   <script src="music-room.js?v=20261203g" defer></script>
-  <script src="app.js?v=20261206-play" defer></script>
+  <script src="app.js?v=1212c" defer></script>
   <script src="home-core.js?v=20261202e" defer></script>
-  <script src="home-lab.js?v=20261203k" defer></script>
+  <script src="home-lab.js?v=1212d" defer></script>
   <script src="about-lab.js?v=20261203a" defer></script>
   <script src="music-lab.js?v=20261203f" defer></script>
 </body>
