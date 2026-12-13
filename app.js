@@ -20,7 +20,9 @@ const external={
   website:'https://sdhaus.co.kr/',
   manse:'https://manseryeok-kr.netlify.app/',
   recipe:'https://fridge-recipe-app.ai.studio/',
-  door:'https://doorframe-calc.netlify.app/'
+  door:'https://doorframe-calc.netlify.app/',
+  /* 12/13 한 줄 콘티: 이 저장소 hanjul-conti/ 폴더 */
+  hanjul:'https://yunaslab.com/hanjul-conti/'
 };
 const CAT=[
  {id:'video',title:'AI 영상 제작',tag:'AI VIDEO',text:'영상 콘텐츠 제작과 편집',image:'cover_video.webp'},
@@ -39,6 +41,7 @@ const FILMS=[
 ];
 const APPS=[
  {id:'cutting',title:'AI 재단노트',tag:'CUTTING / WORKFLOW',text:'재단 계획을 정리하는 작업용 도구',image:'thumbnail_02_cutting_original.webp',preview:'cutting_measure.webp',desc:'판재 규격과 재단 조건을 입력하면 부품 배치와 재단 계획을 정리해 주는 업무용 앱입니다. 작업 기록 저장, 업체 설정, 폰·PC 동시 사용을 지원합니다.',url:null,status:null,shop:external.cuttingShop,play:external.cuttingPlay},
+ {id:'hanjul',title:'한 줄 콘티',tag:'AI VIDEO / STORYBOARD',text:'한 줄로 만드는 영상 콘티와 프롬프트',image:'app_hanjul.webp',preview:'app_hanjul.webp',desc:'장면을 한 줄로 적고 빛·카메라·소리 같은 기법을 고르면, 컷별 콘티와 AI 영상용 영어 프롬프트로 정리해 주는 앱입니다. 실사 영상과 애니메이션 중에서 고를 수 있습니다.',url:external.hanjul},
  {id:'youtube',title:'유튜브 영상 분석기',tag:'VIDEO CONTENT ANALYSIS',text:'영상 내용 요약·핵심 포인트·질문',image:'app_youtube.webp',preview:'app_youtube.webp',desc:'영상 주소를 바탕으로 실제 영상 내용을 분석해 요약과 핵심 포인트를 확인하는 도구입니다. 채널 조회수나 구독자 통계 분석기가 아닙니다.',url:external.youtube},
  {id:'qr',title:'QR코드 생성기',tag:'UTILITY',text:'주소를 QR코드로 변환하는 도구',image:'qr_crystal.webp',preview:'qr_laptop.webp',desc:'주소와 텍스트를 QR코드로 만들어 활용할 수 있는 도구입니다.',url:external.qr},
  {id:'moviemind',title:'MovieMind.AI',tag:'AI MOVIE CURATOR',text:'기분에서 시작하는 영화 추천',image:'app_moviemind.webp',preview:'app_moviemind.webp',desc:'지금의 기분과 취향을 바탕으로 보고 싶은 영화를 찾아보는 AI 영화 추천 프로젝트입니다.',url:external.moviemind},
