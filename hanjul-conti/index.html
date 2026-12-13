@@ -143,7 +143,7 @@ section{margin-bottom:34px}
 .why p{max-width:38em;margin:auto;font-size:17px}.why small a{color:inherit}.why small{display:block;max-width:44em;margin:22px auto 0;color:#b9beb9;font-size:14px}
 #roll{max-height:430px;overflow-y:auto;position:relative;scrollbar-width:thin}
 #cells{row-gap:6px}#cells i.h{color:var(--red)}
-.send .make{margin-top:6px}.send p{font-weight:700;background:var(--paper);color:#a3121a}.send p:not(:empty){padding:8px 14px;margin-top:8px}
+.send .make{margin-top:6px}.send p{font-weight:700;background:var(--paper);color:#a3121a}.send p.ok{color:var(--ink)}.send p:not(:empty){padding:8px 14px;margin-top:8px}
 .hint.top{margin:-6px 0 18px}
 main[hidden]{display:none}#write section{margin:0}#write .kind{grid-column:1/-1}
 #write{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 34px;padding-top:24px}
@@ -182,7 +182,7 @@ body:not(.ani) .pic i{opacity:.12}body:not(.ani) :is(.pic,.gen) img{filter:brigh
 .warn{border:2px solid var(--red);padding:11px 14px;font-size:15px}
 @media(max-width:1000px){#write{grid-template-columns:minmax(0,1fr)}.right .panel{max-height:none}.send{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--paper);border-top:1px solid #b9beb6;padding:8px 16px 12px}#write{padding-bottom:30px}.why{padding-bottom:130px}}
 @media(max-width:560px){#cells i{font-size:30px;line-height:.8}}
-@media(max-width:700px){.cel{--w:104vw}.ct p{margin:26px 0 22px}.ct footer{margin-top:26px}
+@media(max-width:700px){.cel{--w:104vw}body:has(#intro:not([hidden])) #bg::after{background:linear-gradient(90deg,rgba(30,13,3,.72),rgba(30,13,3,.38))}.ct p{margin:26px 0 22px}.ct footer{margin-top:26px}
 .gen{grid-template-columns:repeat(3,1fr);row-gap:16px}.two{grid-template-columns:minmax(0,1fr);gap:26px}.bar{gap:14px}.bar a{display:none}#board .sheet{padding:18px 12px}#board .tx{padding:10px}.cut{grid-template-columns:34px var(--w) minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important}html{scroll-behavior:auto}}
 </style>
@@ -226,7 +226,7 @@ body:not(.ani) .pic i{opacity:.12}body:not(.ani) :is(.pic,.gen) img{filter:brigh
 </main>
 <div class="why"><p>n8n으로 쇼츠를 자동으로 만들어 보려다 한참 헤맸습니다. 그래서 한 줄이면 되는 도구로 다시 만들었어요.</p><small>AI와 함께 만들었습니다.<br>영사기 소리: <a href="https://commons.wikimedia.org/wiki/File:WWS_Super8MovieProjector8211Projection.ogg">Super 8 movie projector</a>, Work With Sounds / La Fonderie, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (일부를 잘라 이어 붙임)</small></div>
 
-<script src="data.js?v=1213a"></script>
-<script src="app.js?v=1213a"></script>
+<script src="data.js?v=1213b"></script>
+<script src="app.js?v=1213b"></script>
 </body>
 </html>

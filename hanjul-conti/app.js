@@ -157,7 +157,7 @@ const picOf = r => PIC[r.pick.genre[0]] || PIC[(EX.find(x => x[0] === r.scene) |
 /* 콘티: 버튼을 누른 순간의 원고지(snap)로만 그립니다 */
 const now = () => JSON.stringify([s.text, s.kind, s.fmt]);
 const moved = () => !s.snap || JSON.stringify([s.snap.text, s.snap.kind, s.snap.fmt]) !== now();
-function fresh() { press(); $('need').textContent = ''; }
+function fresh() { press(); $('need').textContent = ''; $('need').className = ''; }
 /* 화면 둘: 쓰는 화면과 콘티 화면. 브라우저 뒤로 가기로도 돌아갑니다 */
 function view() {
   const b = location.hash === '#board' && !!s.snap;
@@ -317,6 +317,12 @@ $('build').onclick = () => { if (!moved() || build()) location.hash = 'board'; }
 $('back').onclick = () => { location.hash = 'work'; };
 
 /* 누르기와 직접 쓰기 */
+/* 휴대폰에서는 원고지가 위로 올라가 안 보이니, 아래 버튼 위에 잠깐 알려 줌 */
+let tell = 0;
+function told(k, v, on) {
+  if (innerWidth > 1000) return; const n = $('need'); n.className = 'ok'; n.textContent = `원고지 ${HEAD[tabOf(k)]} 줄에${on ? ' 적었어요' : '서 지웠어요'}: ${label(v)}`;
+  clearTimeout(tell); tell = setTimeout(() => { n.textContent = ''; }, 2500);
+}
 /* 방금 적힌 줄이 보이게 */
 function toLine(k) {
   let p = 0; for (const l of line.value.split('\n')) { if (headAt(l) === tabOf(k)) break; p += l.length + 1; }
@@ -335,7 +341,7 @@ document.addEventListener('click', e => {
     const {k, v} = b.dataset;
     if (FORMAT.includes(k)) { s.fmt = {...s.fmt, [k]:v}; fresh(); save(); return; }
     const on = b.getAttribute('aria-pressed') !== 'true';
-    if (write(toggle(line.value, k, v, on))) toLine(k);
+    if (write(toggle(line.value, k, v, on))) { toLine(k); told(k, v, on); }
     if (!on && (s.own[k] || []).includes(v)) { s.own[k] = s.own[k].filter(x => x !== v); b.remove(); save(); }
   }
 });
@@ -356,7 +362,7 @@ $('panel').addEventListener('submit', e => {
   }
   if (!g.o.some(o => o[0] === v)) s.own[k] = [...new Set([...(s.own[k] || []), v])];
   if (FORMAT.includes(k)) { s.fmt = {...s.fmt, [k]:v}; panel(); fresh(); save(); }
-  else { const r = read(line.value); if (r.pick[k].includes(v) || write(toggle(line.value, k, v, true))) { panel(); toLine(k); } }
+  else { const r = read(line.value); if (r.pick[k].includes(v) || write(toggle(line.value, k, v, true))) { panel(); toLine(k); told(k, v, true); } }
   $('own-' + k).focus({preventScroll:true});
 });
 
@@ -443,7 +449,9 @@ function reel() {
 }
 
 /* 작업 화면으로 들어가면 영사기 소리만 줄이고, 음악은 끝까지 나오게 둠 */
-function hush() { clearInterval(fade); fade = setInterval(() => { whir.volume = Math.max(0, whir.volume - .02); if (!whir.volume) { clearInterval(fade); whir.pause(); } }, 60); }
+/* 아이폰은 웹에서 소리 크기를 바꿀 수 없어서, 처음부터 작은 영사기 소리를 쓰고 정해진 시간 뒤에 끔 */
+whir.volume = .5; const fixedVolume = whir.volume !== .5; if (fixedVolume) whir.src = 'film/projector-low.wav';
+function hush() { clearInterval(fade); let n = 12; fade = setInterval(() => { whir.volume = Math.max(0, whir.volume - .02); if (!--n || !whir.volume) { clearInterval(fade); whir.pause(); } }, 60); }
 const playing = () => { $('mute2').hidden = song.paused || song.ended; };
 ['play','pause','ended'].forEach(k => song.addEventListener(k, playing));
 song.addEventListener('ended', hush);
@@ -459,6 +467,8 @@ function play() {
   intro.className = ''; void intro.offsetWidth; intro.className = 'play'; const m = '한 줄이면, 한 장면.', D = 1500;
   /* 영사기와 음악이 함께 시작. 영사기 소리는 곧 뒤로 물러남 */
   song.play().catch(() => {}); whir.volume = .5;
+  /* 휴대폰은 누른 순간에 한 번 틀어 둔 소리만 나중에 낼 수 있음 */
+  tak.muted = true; tak.play().then(() => { tak.pause(); tak.currentTime = 0; tak.muted = mute; }).catch(() => { tak.muted = mute; });
   for (let i = 1; i <= 14; i++) T.push(setTimeout(() => whir.volume = .5 - i * .02, 500 + i * 100));
   for (let i = 0; i <= m.length; i++) T.push(setTimeout(() => $('typed').textContent = m.slice(0, i), D + 200 + i * 95));
   T.push(setTimeout(reel, D + 3400));
@@ -468,7 +478,7 @@ function play() {
 $('start').onclick = play; $('skip').onclick = end; 
 /* 다시 보기: 나오던 음악과 장면을 모두 멈추고 맨 처음부터 바로 상영 */
 $('again').onclick = () => { gate(); play(); };
-$('go').onclick = () => { hush(); intro.hidden = true; document.body.style.overflow = ''; scrollTo(0, 0); line.focus({preventScroll:true}); cells(); };
+$('go').onclick = () => { hush(); intro.hidden = true; document.body.style.overflow = ''; scrollTo(0, 0); if (innerWidth > 1000) line.focus({preventScroll:true}); cells(); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !intro.hidden && intro.className === 'play') end(); });
 $('today').textContent = new Date().toLocaleDateString('sv-SE').replace(/-/g, '.');
 sound(); roll();
