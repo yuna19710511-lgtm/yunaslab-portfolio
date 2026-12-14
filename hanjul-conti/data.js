@@ -328,7 +328,8 @@ CCTV 화면|grainy security camera footage`)},
 8컷|8`)}]}];
 
 /* 예시: 문장|영어|장르|장소|시간|날씨|인물|감정|빛|소리|움직임 */
-const EX = D(`비 오는 밤, 편의점 앞에서 옛 연인과 마주친다|On a rainy night, former lovers run into each other in front of a convenience store|로맨스|편의점 앞|밤|쏟아지는 비|연인|그리움|가로등|빗소리|멈춰 선다
+const EX = D(`해 질 녘 바닷가, 파도를 향해 맨발로 달려간다|At sunset on the beach, a young woman runs barefoot toward the waves|청춘|바닷가|해 질 녘|바람|20대 여성|희망|노을빛|파도|뛰어간다
+비 오는 밤, 편의점 앞에서 옛 연인과 마주친다|On a rainy night, former lovers run into each other in front of a convenience store|로맨스|편의점 앞|밤|쏟아지는 비|연인|그리움|가로등|빗소리|멈춰 선다
 자정에 시계가 멈추고 복도 끝에 누가 서 있다|The clock stops at midnight and someone is standing at the end of the corridor|미스터리|병원 복도|자정|흐림|낯선 사람|불안|깜빡이는 전등|시계 초침|멈춰 선다
 발표 1분 전, 노트북에 커피를 쏟는다|One minute before the presentation, coffee spills all over the laptop|코미디|회의실|아침|맑음|30대 남성|놀람|형광등|사람들 웅성거림|물건을 떨어뜨린다
 막차가 끊긴 승강장에 전화벨이 울린다|A phone rings on the platform after the last train has gone|스릴러|지하철 승강장|자정|흐림|20대 여성|긴장|형광등|전화벨|뒤돌아본다

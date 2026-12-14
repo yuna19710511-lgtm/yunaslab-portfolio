@@ -13,7 +13,7 @@ const PIC = {로맨스:'romance',미스터리:'mystery',휴먼:'human',코미디
 const TINT = [[/등불|촛불|모닥불/,'#f7cf86'],[/노을/,'#f4a283'],[/달빛|형광|번개|텔레비전|휴대폰/,'#93add6'],[/네온/,'#8fd8d2'],[/햇빛|낮빛/,'#f6f1cf'],[/가로등|전조등|전등/,'#eddc9a']];
 const ring = '<svg class="ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" vector-effect="non-scaling-stroke" d="M58 3C25 -1 2 14 2 48S22 98 54 98 99 82 98 46 74 1 38 5"/></svg>';
 
-const base = () => ({kind:'live', tab:0, text:EX[0][0], own:{}, fmt:{ratio:'9:16 세로', sec:'12초', cuts:'3컷'}, snap:null, txt:{}, cs:{}, cm:{}});
+const base = () => ({kind:'live', tab:0, text:EX[0][0], own:{}, fmt:{ratio:'9:16 세로', sec:'12초', cuts:'3컷'}, snap:null, txt:{}, cs:{}, cm:{}, ca:{}});
 let s = base();
 try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && typeof v.text === 'string' && v.fmt) s = {...s, ...v}; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
@@ -167,8 +167,8 @@ function view() {
 addEventListener('hashchange', view);
 function build() {
   if (!line.value.trim()) { $('need').textContent = '원고지가 비어 있어요. 장면을 적거나 기법을 골라 주세요.'; line.focus(); cells(); return false; }
-  if ([s.txt, s.cs, s.cm].some(o => Object.keys(o).length) && !confirm('콘티에서 직접 고친 컷이 있어요. 새로 만들면 그 내용은 사라져요. 새로 만들까요?')) return false;
-  s.snap = {text:line.value, kind:s.kind, fmt:{...s.fmt}}; s.txt = {}; s.cs = {}; s.cm = {};
+  if ((s.auto ? [s.txt] : [s.txt, s.cs, s.cm, s.ca]).some(o => Object.keys(o).length) && !confirm('콘티에서 직접 고친 컷이 있어요. 새로 만들면 그 내용은 사라져요. 새로 만들까요?')) return false;
+  s.snap = {text:line.value, kind:s.kind, fmt:{...s.fmt}}; s.txt = {}; s.cs = {}; s.cm = {}; s.ca = {}; s.auto = false;
   draw(); fresh(); save(); return true;
 }
 const MID = [['인물이 움직이기 시작한다.','The subject begins to move'],['작은 변화가 눈에 들어온다.','A small change becomes noticeable'],['시선이 한곳에 멈춘다.','The gaze stops on one spot'],['숨을 한 번 고른다.','A held breath before the key moment']];
@@ -195,29 +195,45 @@ function plan() {
     const a = auto(i), own = s.txt[i] != null && s.txt[i].trim() !== '';
     return {i, n, r, E, total:sec, sec:q + (i < left ? 1 : 0), ratio:fmtOf('ratio', f), kind:s.snap.kind, hot:i === peak, ko:own ? s.txt[i] : a[0], en:own ? null : a[1],
       name:i === peak ? '고조' : i === 0 ? '도입' : i === n - 1 ? '여운' : '전개',
-      size:s.cs[i] != null ? s.cs[i] : r.pick.size[0] || '', move:s.cm[i] != null ? s.cm[i] : r.pick.move[0] || ''};
+      size:s.cs[i] != null ? s.cs[i] : r.pick.size[0] || '', move:s.cm[i] != null ? s.cm[i] : r.pick.move[0] || '', angle:s.ca[i] != null ? s.ca[i] : r.pick.angle[0] || ''};
   });
 }
+/* 콘티 그림: 고른 거리만큼 당겨 보이고, 고른 움직임대로 천천히 움직임 (분위기 참고용) */
+const NEAR = {'아주 멀리':1, 멀리:1.06, 온몸:1.16, '무릎 위':1.3, '허리 위':1.5, '가슴 위':1.75, 얼굴:2.1, '눈이나 손끝':2.6, '두 사람 함께':1.35, 어깨너머로:1.6, 물건만:2.3};
+const GO = {'천천히 다가가기':'in', '빠르게 다가가기':'in', '뒤에서 따라가기':'in', '천천히 멀어지기':'out', '앞에서 이끌기':'out', '옆으로 따라가기':'pan', '한 바퀴 돌기':'pan', '좌우로 둘러보기':'pan', '휙 돌리기':'pan', '위로 훑기':'up', '위로 떠오르기':'up', '아래로 훑기':'down', '손에 들고 흔들리게':'hand'};
+/* 컷마다 다르게: 누를 때만 컷의 거리와 움직임을 나눠 줌. 고른 값은 컷에 그대로 보임 */
+const OUT = ['편의점 앞','좁은 골목','버스 정류장','옥상','한강 공원','시장','바닷가','숲속','시골 마을','궁궐 마당','폐건물']; /* 드론은 바깥 장소에서만 */
+const VARY = out => ({도입:[out ? ['아주 멀리','천천히 다가가기','하늘에서'] : ['멀리','천천히 다가가기','위에서 아래로']], 전개:[['온몸','옆으로 따라가기','바닥에서'],['허리 위','뒤에서 따라가기','뒤에서'],['무릎 위','손에 들고 흔들리게','비스듬히']], 고조:[['가슴 위','한 바퀴 돌기','눈높이']], 여운:[out ? ['멀리','위로 떠오르기','하늘에서'] : ['얼굴','천천히 멀어지기','눈높이']]});
+const varied = () => [s.cs, s.cm, s.ca].some(o => Object.keys(o).length);
+$('vary').onclick = () => {
+  const on = varied(); s.cs = {}; s.cm = {}; s.ca = {}; s.auto = !on;
+  if (!on) { let k = 0; const C = plan(), V = VARY(OUT.includes(C[0].r.pick.place[0])); C.forEach(c => { const a = V[c.name], [x, y, z] = a[c.name === '전개' ? k++ % a.length : 0]; s.cs[c.i] = x; s.cm[c.i] = y; s.ca[c.i] = z; }); }
+  draw(); stale(); save();
+};
 function draw() {
   const C = plan(), {r, kind} = C[0], [a, b] = C[0].ratio.split(':').map(Number), light = r.pick.light.join(' ');
-  $('meta').textContent = `${C[0].ratio}, ${C[0].total}초, ${C.length}컷`;
+  $('bt').textContent = r.scene || '전체 콘티';
+  $('vary').hidden = C.length < 2; $('vary').textContent = varied() ? '컷 카메라 처음대로' : '컷마다 카메라 다르게';
+  $('meta').textContent = `${C[0].ratio}, ${C[0].total}초, ${C.length}컷`; let from = 0;
   $('sum').textContent = [kind === 'ani' ? '애니메이션' : '실사 영상', ...[kind === 'ani' ? 'ani' : 'look','genre','who','mood','light','tone'].map(k => r.pick[k].join(', '))].filter(Boolean).join(' / ');
-  const tint = (TINT.find(t => t[0].test(light)) || [0, '#f3efe2'])[1], pic = picOf(r);
+  const tint = (TINT.find(t => t[0].test(light)) || [0, '#f3efe2'])[1], pic = kind === 'live' && r.pick.place[0] === '바닷가' ? 'beach' : picOf(r);
   $('cuts').replaceChildren(...C.map(c => {
     const d = el('div', 'cut'), p = el('div', 'pic'), x = el('div', 'tx'), t = el('textarea', c.hot ? 'hot' : ''), w = el('div');
-    d.style.cssText = `--r:${a}/${b};--w:${a / b > 1.2 ? 'min(190px,38%)' : 'min(112px,28%)'}`;
-    p.innerHTML = `<img src="${art(pic, kind)}" alt="" style="--z:${[1,1.28,1.6,1.15][c.i % 4]}"><i style="background:${tint}"></i>`;
+    const look = () => { const z = s.cs[c.i] != null ? s.cs[c.i] : c.size, m = s.cm[c.i] != null ? s.cm[c.i] : c.move; p.style.setProperty('--z', NEAR[z] || [1,1.28,1.6,1.15][c.i % 4]); p.dataset.go = GO[m] || ''; };
+    p.style.setProperty('--r', `${a}/${b}`); p.style.setProperty('--t', Math.max(3, c.sec) + 's');
+    p.innerHTML = `<img src="${art(pic, kind)}" alt=""><i style="background:${tint}"></i><b>${c.i + 1}</b><span>${from}~${from += c.sec}초</span>`; look();
     t.value = c.ko; t.rows = 2; t.id = 'cut' + c.i; t.maxLength = 300; t.setAttribute('aria-label', `${c.i + 1}컷 설명`);
     t.oninput = () => { s.txt[c.i] = t.value; stale(); save(); };
     const sel = (k, v, o, none) => {
       const e = el('select'); e.id = k + c.i; e.setAttribute('aria-label', `${c.i + 1}컷, ${BY[k].n}`); e.add(new Option(none, '', false, !v));
       [...new Set([v, ...BY[k].o.map(z => z[0]), ...(s.own[k] || [])])].filter(Boolean).forEach(z => e.add(new Option(TERM[z] ? `${z} (${TERM[z]})` : z, z, false, z === v)));
-      e.onchange = () => { s[o][c.i] = e.value; stale(); save(); }; return e;
+      e.onchange = () => { s[o][c.i] = e.value; s.auto = false; look(); $('vary').textContent = '컷 카메라 처음대로'; stale(); save(); }; return e;
     };
-    w.append(sel('size', c.size, 'cs', '거리 정하지 않음'), sel('move', c.move, 'cm', '움직임 정하지 않음'));
-    x.append(el('b', '', `${c.name}, ${c.sec}초`), t, w);
-    d.append(el('div', 'no', c.i + 1), p, x); return d;
+    w.append(sel('size', c.size, 'cs', '거리 정하지 않음'), sel('angle', c.angle, 'ca', '각도 정하지 않음'), sel('move', c.move, 'cm', '움직임 정하지 않음'));
+    x.append(el('b', '', c.name), t, w);
+    d.append(p, x); return d;
   }));
+  $('cuts').dataset.wide = a / b > 1.2 ? 1 : ''; $('cuts').style.setProperty('--n', C.length === 4 && a / b > 1.2 ? 2 : Math.min(C.length, 4));
   stale(true);
 }
 function stale(quiet) {
@@ -232,20 +248,20 @@ function prompt(c) {
   const L = [], {r, E} = c, ani = c.kind === 'ani', etc = h => ko((r.etc[h] || []).join(', '));
   const add = (h, ...v) => { v = v.filter(Boolean).join(', '); if (v) L.push(h + ': ' + v + '.'); };
   const still = c.move === '가만히', size = c.size ? enOf('size', c.size) || ko(c.size) : '';
-  if (c.move) L.push('Camera movement: ' + (MOVE[c.move] || 'The camera moves like this: ' + ko(c.move)) + '.');
+  if (c.move) L.push('Camera movement: ' + (c.move === '위로 떠오르기' && c.angle === '하늘에서' ? 'The drone rises steadily and pulls away, starting just above the subject and ending very high, until the subject is tiny in the landscape' : MOVE[c.move] || 'The camera moves like this: ' + ko(c.move)) + '.');
   add('Shot', c.n > 1 ? `${c.i + 1} of ${c.n}` : '', c.sec + (c.sec === 1 ? ' second' : ' seconds'), c.ratio + ' frame', E(ani ? 'ani' : 'look') || (ani ? '2D animation' : 'photorealistic live-action'));
-  add('Action', (c.en || ko(c.ko.replace(/[.\s]+$/, ''))), c.hot && r.scene ? E('act') : '');
+  add('Action', (c.en || ko(c.ko.replace(/[.\s]+$/, ''))), c.hot && r.scene && !EX.some(x => x[0] === r.scene) ? E('act') : '');
   if (c.n > 1 && !c.hot) add('Story context', r.story.replace(/[.\s]+(⟧?)$/, '$1'));
   add('Subject', E('who'), ko(r.hero), etc('인물'));
   add('Setting', E('place'), E('time'), E('weather'), E('era'), etc('장소'));
-  add('Framing', size + (size && c.move && !still ? ' at the start' : ''), E('angle'), E('lens'), etc('카메라'));
+  add('Framing', size + (size && c.move && !still ? ' at the start' : ''), c.angle ? enOf('angle', c.angle) || ko(c.angle) : '', E('lens'), etc('카메라'));
   add('Light and color', E('light'), E('tone'), etc('빛'));
   add('Genre', E('genre'), etc('장르')); add('Mood', E('mood'));
   add('Sound', E('sound'), E('music'), etc('소리'));
   if (c.hot && r.say) L.push(`Dialogue, spoken in Korean with lips in sync: "${r.say.replace(/"/g, '')}"`);
-  if (c.n > 1) L.push(ani ? 'Continuity: keep the same character design, line style, clothes, place and color palette in every shot.' : 'Continuity: keep the same face, hair, clothes, place and color grade in every shot.');
+  if (c.n > 1) L.push(ani ? 'Continuity: keep the same character design, line style, clothes, place, buildings and color palette in every shot.' : 'Continuity: keep the same face, hair, clothes, place, buildings and color grade in every shot.');
   if (c.move && !still) L.push('Important: the camera movement described in the first line must be clearly visible from the first second to the last. Do not use a static camera.');
-  L.push('Avoid: ' + (ani ? 'photorealistic live-action look, ' : 'cartoon or animated look, ') + 'on-screen text, subtitles, watermarks, distorted hands or faces, extra fingers.');
+  L.push('Avoid: ' + (ani ? 'photorealistic live-action look, ' : 'cartoon or animated look, ') + 'on-screen text, subtitles, watermarks, readable signs, logos or brand names, distorted hands or faces, extra fingers.');
   return L.join('\n');
 }
 async function copy(t, b) {
@@ -302,15 +318,15 @@ $('make').onclick = async () => {
   const me = ++run, raw = plan().map(prompt), o = $('out');
   o.replaceChildren(); $('msg').textContent = raw.some(p => p.includes('⟦')) ? '영어로 옮기고 있어요.' : ''; $('make').disabled = true;
   const P = await english(raw); if (me !== run) return; $('make').disabled = false; $('msg').textContent = '';
-  const all = P.map((p, i) => `[${i + 1}]\n${p}`).join('\n\n');
+  const C0 = plan(), all = (P.length > 1 ? `One ${C0[0].total}-second video made of ${P.length} shots, cut in this order. The same person, clothes and place continue through every shot.\n\n` : '') + P.map((p, i) => `[${i + 1}]\n${p}`).join('\n\n');
   if (P.some(p => hasKo(p.replace(/^Dialogue.*$/m, '')))) $('msg').textContent = '지금 번역이 안 돼서 한국어가 남았어요. 인터넷을 확인하고 다시 눌러 주세요.';
   const acts = el('div', 'acts'), b1 = el('button', '', '전체 복사'); b1.onclick = () => copy(all, b1); acts.append(b1);
-  if (P.length > 1) o.append(el('p', 'hint', '영상 AI에는 한 컷씩 따로 붙여넣으세요. 여러 컷을 한 번에 넣으면 카메라 움직임이 섞이거나 빠질 수 있어요.'));
+  if (P.length > 1) o.append(el('p', 'hint', '여러 컷을 한 번에 만드는 영상 AI에는 전체 복사를 쓰세요. 인물과 장소가 이어져요. 그렇지 않은 AI에는 한 컷씩 넣으세요. 이때는 컷마다 얼굴이나 옷이 달라질 수 있어요.'));
   if (P.some(p => /^Dialogue/m.test(p))) o.append(el('p', 'hint', '대사는 인물이 한국어로 말하도록 한국어 그대로 넣었어요.'));
   o.append(acts);
   P.forEach((p, i) => {
-    const d = el('div', 'pr'), h = el('header'), b = el('button', '', '복사'); b.onclick = () => copy(p, b);
-    h.append(el('b', '', `${i + 1}컷`), b); d.append(h, el('pre', '', p)); o.append(d);
+    const d = el('div', 'pr'), f = el('details'), b = el('button', '', '복사'); b.onclick = () => copy(p, b); b.setAttribute('aria-label', `${i + 1}컷 프롬프트 복사`);
+    f.open = !i; f.append(el('summary', '', `${i + 1}컷 프롬프트`), el('pre', '', p)); d.append(f, b); o.append(d);
   });
 };
 $('build').onclick = () => { if (!moved() || build()) location.hash = 'board'; };
