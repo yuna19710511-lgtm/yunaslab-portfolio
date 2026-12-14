@@ -166,7 +166,7 @@ function view() {
 }
 addEventListener('hashchange', view);
 function build() {
-  if (!line.value.trim()) { $('need').textContent = '원고지가 비어 있어요. 장면을 적거나 오른쪽에서 골라 주세요.'; line.focus(); cells(); return false; }
+  if (!line.value.trim()) { $('need').textContent = '원고지가 비어 있어요. 장면을 적거나 기법을 골라 주세요.'; line.focus(); cells(); return false; }
   if ([s.txt, s.cs, s.cm].some(o => Object.keys(o).length) && !confirm('콘티에서 직접 고친 컷이 있어요. 새로 만들면 그 내용은 사라져요. 새로 만들까요?')) return false;
   s.snap = {text:line.value, kind:s.kind, fmt:{...s.fmt}}; s.txt = {}; s.cs = {}; s.cm = {};
   draw(); fresh(); save(); return true;
@@ -317,7 +317,7 @@ $('build').onclick = () => { if (!moved() || build()) location.hash = 'board'; }
 $('back').onclick = () => { location.hash = 'work'; };
 
 /* 누르기와 직접 쓰기 */
-/* 휴대폰에서는 원고지가 위로 올라가 안 보이니, 아래 버튼 위에 잠깐 알려 줌 */
+/* 휴대폰에서는 원고지가 기법 아래에 있어 가려질 수 있으니, 아래 버튼 위에 잠깐 알려 줌 */
 let tell = 0;
 function told(k, v, on) {
   if (innerWidth > 1000) return; const n = $('need'); n.className = 'ok'; n.textContent = `원고지 ${HEAD[tabOf(k)]} 줄에${on ? ' 적었어요' : '서 지웠어요'}: ${label(v)}`;
@@ -336,7 +336,7 @@ document.addEventListener('click', e => {
     read(x).pick[gone].forEach(v => x = toggle(x, gone, v, false));
     kinds(); tabs(); panel(); write(x); document.querySelector(`[data-kind=${s.kind}]`).focus({preventScroll:true});
   }
-  if (t) { s.tab = +t.dataset.t; tabs(); panel(); save(); $('tab' + s.tab).focus({preventScroll:true}); }
+  if (t) { s.tab = +t.dataset.t; tabs(); panel(); $('panel').scrollTop = 0; save(); $('tab' + s.tab).focus({preventScroll:true}); }
   if (b) {
     const {k, v} = b.dataset;
     if (FORMAT.includes(k)) { s.fmt = {...s.fmt, [k]:v}; fresh(); save(); return; }
@@ -448,6 +448,29 @@ function reel() {
   run(intro.querySelector('.glow'), [{opacity:.9}, {opacity:0, offset:.07}, {opacity:0, offset:.95}, {opacity:1}]);
 }
 
+/* 입장: 문이 열리고 객석을 지나 막이 열리면, 스크린이 배경 영상과 똑같은 자리까지 커져 그대로 이어짐 */
+const IN = 2800, WALK = 4150; /* IN은 index.html의 --in과 같은 값 */
+function enter() {
+  const q = x => $('hall').querySelector(x), W = innerWidth, H = innerHeight, b = q('.scr').getBoundingClientRect();
+  const c = Math.max(W / 1600, H / 896), k = 1600 * c / b.width, full = `translate(${W - 1600 * c - b.left * k}px,${(H - 896 * c) / 2 - b.top * k}px) scale(${k})`;
+  const far = z => `translate(${W * (1 - z) / 2}px,${H * (1 - z) * .43}px) scale(${z})`;
+  const run = (x, from, to, f, easing = 'ease-in-out') => A.push((typeof x === 'string' ? q(x) : x).animate(f, {delay:from, duration:to - from, fill:'both', easing}));
+  run($('hall'), 380, 640, [{opacity:0}, {opacity:1}], 'linear');
+  run('.doors', 640, 2150, [{transform:'scale(1)'}, {transform:'scale(1.75)'}], 'cubic-bezier(.5,0,.8,.6)');
+  run('.door.l', 900, 2050, [{transform:'none'}, {transform:'rotateY(100deg)'}], 'cubic-bezier(.5,0,.3,1)');
+  run('.door.r', 900, 2050, [{transform:'none'}, {transform:'rotateY(-100deg)'}], 'cubic-bezier(.5,0,.3,1)');
+  run('.sign', 1000, 1500, [{opacity:1}, {opacity:0}], 'linear');
+  run('.gap', 900, 2300, [{opacity:0}, {opacity:1, offset:.3}, {opacity:0}]);
+  run('.house', 900, WALK - 250, [{transform:far(.8)}, {transform:far(1.12), offset:.6, easing:'cubic-bezier(.6,0,.45,1)'}, {transform:full}], 'linear');
+  run('.seats', 900, WALK - 550, [{transform:'scale(.86)'}, {transform:'translateY(18%) scale(1.25)', offset:.6, easing:'ease-in'}, {transform:'translateY(150%) scale(2.6)'}], 'linear');
+  ['.lamp.l', '.lamp.r'].forEach(x => run(x, 1700, 2600, [{opacity:1}, {opacity:.12}]));
+  run('.drape.l', 2000, 3150, [{transform:'scaleX(1)'}, {transform:'scaleX(.1)'}]);
+  run('.drape.r', 2000, 3150, [{transform:'scaleX(1)'}, {transform:'scaleX(.1)'}]);
+  run('.scr img', 2150, 2900, [{opacity:.1, filter:'brightness(.5)'}, {opacity:.8, filter:'brightness(1.5)', offset:.3}, {opacity:.45, filter:'brightness(.8)', offset:.42}, {opacity:1, filter:'brightness(1)'}], 'linear');
+  run('.beam', 2150, 3700, [{opacity:0}, {opacity:1, offset:.25}, {opacity:.8, offset:.7}, {opacity:0}], 'linear');
+  const out = $('hall').animate([{opacity:1}, {opacity:0}], {delay:WALK - 250, duration:350, fill:'forwards'}); A.push(out);
+}
+
 /* 작업 화면으로 들어가면 영사기 소리만 줄이고, 음악은 끝까지 나오게 둠 */
 /* 아이폰은 웹에서 소리 크기를 바꿀 수 없어서, 처음부터 작은 영사기 소리를 쓰고 정해진 시간 뒤에 끔 */
 whir.volume = .5; const fixedVolume = whir.volume !== .5; if (fixedVolume) whir.src = 'film/projector-low.wav';
@@ -464,15 +487,17 @@ function play() {
   clack(); roll(); song.pause(); song.currentTime = 0; song.volume = 1;
   const music = () => { song.play().catch(() => {}); whir.volume = .22; };
   if (calm) { music(); return end(); }
-  intro.className = ''; void intro.offsetWidth; intro.className = 'play'; const m = '한 줄이면, 한 장면.', D = 1500;
+  intro.className = ''; void intro.offsetWidth; intro.className = 'play'; const m = '한 줄이면, 한 장면.', D = 1500 + IN; enter();
   /* 영사기와 음악이 함께 시작. 영사기 소리는 곧 뒤로 물러남 */
-  song.play().catch(() => {}); whir.volume = .5;
+  song.play().catch(() => {}); whir.volume = .12;
+  /* 문밖에서는 작게, 들어가면 크게 */
+  for (let i = 1; i <= 19; i++) T.push(setTimeout(() => whir.volume = .12 + i * .02, 900 + i * 70));
   /* 휴대폰은 누른 순간에 한 번 틀어 둔 소리만 나중에 낼 수 있음 */
   tak.muted = true; tak.play().then(() => { tak.pause(); tak.currentTime = 0; tak.muted = mute; }).catch(() => { tak.muted = mute; });
-  for (let i = 1; i <= 14; i++) T.push(setTimeout(() => whir.volume = .5 - i * .02, 500 + i * 100));
+  for (let i = 1; i <= 14; i++) T.push(setTimeout(() => whir.volume = .5 - i * .02, IN + 500 + i * 100));
   for (let i = 0; i <= m.length; i++) T.push(setTimeout(() => $('typed').textContent = m.slice(0, i), D + 200 + i * 95));
   T.push(setTimeout(reel, D + 3400));
-  T.push(setTimeout(() => { tak.currentTime = 0; tak.play().catch(() => {}); }, 4000));
+  T.push(setTimeout(() => { tak.currentTime = 0; tak.play().catch(() => {}); }, 4000 + IN));
   T.push(setTimeout(() => { end(); intro.classList.add('lit'); }, D + 3400 + RUN - 30));
 }
 $('start').onclick = play; $('skip').onclick = end; 

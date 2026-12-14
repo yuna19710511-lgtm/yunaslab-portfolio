@@ -41,7 +41,7 @@ const FILMS=[
 ];
 const APPS=[
  {id:'cutting',title:'AI 재단노트',tag:'CUTTING / WORKFLOW',text:'재단 계획을 정리하는 작업용 도구',image:'thumbnail_02_cutting_original.webp',preview:'cutting_measure.webp',desc:'판재 규격과 재단 조건을 입력하면 부품 배치와 재단 계획을 정리해 주는 업무용 앱입니다. 작업 기록 저장, 업체 설정, 폰·PC 동시 사용을 지원합니다.',url:null,status:null,shop:external.cuttingShop,play:external.cuttingPlay},
- {id:'hanjul',title:'한 줄 콘티',tag:'AI VIDEO / STORYBOARD',text:'한 줄로 만드는 영상 콘티와 프롬프트',image:'app_hanjul.webp',preview:'app_hanjul.webp',desc:'장면을 한 줄로 적고 빛·카메라·소리 같은 기법을 고르면, 컷별 콘티와 AI 영상용 영어 프롬프트로 정리해 주는 앱입니다. 실사 영상과 애니메이션 중에서 고를 수 있습니다.',url:external.hanjul},
+ {id:'hanjul',title:'한 줄 콘티',tag:'AI VIDEO / STORYBOARD',text:'한 줄로 만드는 영상 콘티와 프롬프트',image:'app_hanjul.webp',preview:'hanjul_projector.webp',desc:'머릿속에 떠오른 장면을 한 줄로 입력하면, 빛과 카메라 움직임, 소리 등의 연출 요소를 반영해 컷별 콘티와 AI 영상 생성용 영어 프롬프트를 구성해 주는 앱입니다.',url:external.hanjul},
  {id:'youtube',title:'유튜브 영상 분석기',tag:'VIDEO CONTENT ANALYSIS',text:'영상 내용 요약·핵심 포인트·질문',image:'app_youtube.webp',preview:'app_youtube.webp',desc:'영상 주소를 바탕으로 실제 영상 내용을 분석해 요약과 핵심 포인트를 확인하는 도구입니다. 채널 조회수나 구독자 통계 분석기가 아닙니다.',url:external.youtube},
  {id:'qr',title:'QR코드 생성기',tag:'UTILITY',text:'주소를 QR코드로 변환하는 도구',image:'qr_crystal.webp',preview:'qr_laptop.webp',desc:'주소와 텍스트를 QR코드로 만들어 활용할 수 있는 도구입니다.',url:external.qr},
  {id:'moviemind',title:'MovieMind.AI',tag:'AI MOVIE CURATOR',text:'기분에서 시작하는 영화 추천',image:'app_moviemind.webp',preview:'app_moviemind.webp',desc:'지금의 기분과 취향을 바탕으로 보고 싶은 영화를 찾아보는 AI 영화 추천 프로젝트입니다.',url:external.moviemind},
@@ -237,6 +237,32 @@ function hanok(){
   <div class="hanok-grid">${FOODS.map((f,i)=>`<button type="button" class="food-card" data-food="${f.id}" aria-label="${esc(f.title)} 영상 재생"><div class="food-visual">${img(f.thumb||'food_'+f.id+'.webp',f.title+' 실제 영상의 음식 또는 인물 장면')}<span class="play-pill" aria-hidden="true">▶</span></div><div class="food-title"><span>${String(i+1).padStart(2,'0')}. ${esc(f.title)}</span><small>재생하기 →</small></div></button>`).join('')}</div>
   <div class="detail-return">${back('works/video','AI 영상 제작 목록으로 돌아가기')}</div></div>`;
 }
+/* 12/14 한 줄 콘티 상세: 아래 입력·콘티·프롬프트는 실제 앱(hanjul-conti/)에서 만든 결과 그대로입니다. 고칠 때도 앱에서 다시 만들어 옮길 것 */
+const HANJUL={
+ lead:'한 줄의 아이디어를 영상 제작을 위한 콘티로.',
+ features:['실사 영상 및 애니메이션 지원','조명·카메라·사운드 연출 선택','컷별 콘티 구성','AI 영상 생성용 영어 프롬프트 제공'],
+ scene:'비 오는 밤, 편의점 앞에서 옛 연인과 마주친다',
+ tech:[['장르','로맨스, 실사 영화'],['장소','편의점 앞, 밤, 쏟아지는 비'],['인물','연인, 그리움'],['빛','가로등'],['카메라','두 사람 함께(투 숏), 천천히 다가가기(푸시 인)'],['소리','빗소리']],
+ meta:'9:16, 12초, 3컷',
+ cuts:[
+  {head:'도입, 4초',text:'편의점 앞, 밤. 쏟아지는 비.',camera:'두 사람 함께 (투 숏), 천천히 다가가기 (푸시 인)',
+   prompt:'Camera movement: The camera physically moves forward toward the subject in a slow, steady push in, so the subject is clearly larger in the frame at the end than at the start.\nShot: 1 of 3, 4 seconds, 9:16 frame, photorealistic live-action cinema.\nAction: Establish the place before anything happens: in front of a 24-hour convenience store, at night, heavy rain.\nStory context: On a rainy night, former lovers run into each other in front of a convenience store.\nSubject: a Korean couple.\nSetting: in front of a 24-hour convenience store, at night, heavy rain.\nFraming: two-shot at the start.\nLight and color: a single street lamp.\nGenre: romance.\nMood: longing.\nSound: rain.\nContinuity: keep the same face, hair, clothes, place and color grade in every shot.\nImportant: the camera movement described in the first line must be clearly visible from the first second to the last. Do not use a static camera.\nAvoid: cartoon or animated look, on-screen text, subtitles, watermarks, distorted hands or faces, extra fingers.'},
+  {head:'고조, 4초',text:'비 오는 밤, 편의점 앞에서 옛 연인과 마주친다',camera:'두 사람 함께 (투 숏), 천천히 다가가기 (푸시 인)',
+   prompt:'Camera movement: The camera physically moves forward toward the subject in a slow, steady push in, so the subject is clearly larger in the frame at the end than at the start.\nShot: 2 of 3, 4 seconds, 9:16 frame, photorealistic live-action cinema.\nAction: On a rainy night, former lovers run into each other in front of a convenience store.\nSubject: a Korean couple.\nSetting: in front of a 24-hour convenience store, at night, heavy rain.\nFraming: two-shot at the start.\nLight and color: a single street lamp.\nGenre: romance.\nMood: longing.\nSound: rain.\nContinuity: keep the same face, hair, clothes, place and color grade in every shot.\nImportant: the camera movement described in the first line must be clearly visible from the first second to the last. Do not use a static camera.\nAvoid: cartoon or animated look, on-screen text, subtitles, watermarks, distorted hands or faces, extra fingers.'},
+  {head:'여운, 4초',text:'여운이 남는다. 그리움.',camera:'두 사람 함께 (투 숏), 천천히 다가가기 (푸시 인)',
+   prompt:'Camera movement: The camera physically moves forward toward the subject in a slow, steady push in, so the subject is clearly larger in the frame at the end than at the start.\nShot: 3 of 3, 4 seconds, 9:16 frame, photorealistic live-action cinema.\nAction: The moment has passed; hold on what is left behind with a lingering feeling of longing.\nStory context: On a rainy night, former lovers run into each other in front of a convenience store.\nSubject: a Korean couple.\nSetting: in front of a 24-hour convenience store, at night, heavy rain.\nFraming: two-shot at the start.\nLight and color: a single street lamp.\nGenre: romance.\nMood: longing.\nSound: rain.\nContinuity: keep the same face, hair, clothes, place and color grade in every shot.\nImportant: the camera movement described in the first line must be clearly visible from the first second to the last. Do not use a static camera.\nAvoid: cartoon or animated look, on-screen text, subtitles, watermarks, distorted hands or faces, extra fingers.'}
+ ]
+};
+function hanjulExample(){
+ const h=HANJUL, shot=(file,alt,cap)=>`<figure><a href="${IMG+file}" target="_blank" rel="noopener noreferrer" aria-label="${esc(cap)} 크게 보기 (새 탭)">${img(file,alt,'width="1600" height="1085"')}</a><figcaption>${esc(cap)}</figcaption></figure>`;
+ return `<section class="hj-example" aria-labelledby="hj-title"><header><div class="eyebrow">EXAMPLE</div><h2 id="hj-title">한 줄이 콘티가 되기까지</h2><p>앱에 들어 있는 예시 문장으로 실제로 만든 결과입니다.</p></header>
+ <div class="hj-flow">
+  <section class="hj-panel"><h3><span>1</span>입력한 문장</h3><blockquote>${esc(h.scene)}</blockquote><dl>${h.tech.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>
+  <section class="hj-panel"><h3><span>2</span>컷별 콘티<small>${esc(h.meta)}</small></h3><ol class="hj-cuts">${h.cuts.map(c=>`<li><b>${esc(c.head)}</b><p>${esc(c.text)}</p><small>${esc(c.camera)}</small></li>`).join('')}</ol></section>
+ </div>
+ <section class="hj-panel hj-prompts"><h3><span>3</span>영어 프롬프트<small>컷마다 하나씩</small></h3>${h.cuts.map((c,i)=>`<details${i===1?' open':''}><summary>${i+1}컷 · ${esc(c.head)}</summary><pre lang="en">${esc(c.prompt)}</pre></details>`).join('')}</section>
+ <section class="hj-screens"><h3><span>4</span>실제 서비스 화면</h3><div>${shot('hanjul_write.webp','원고지에 장면과 고른 기법이 적힌 한 줄 콘티 입력 화면','장면을 적고 기법 고르기')}${shot('hanjul_board.webp','세 컷으로 나뉜 한 줄 콘티 전체 콘티 화면','완성된 전체 콘티')}</div></section></section>`;
+}
 function appDetail(kind,id){
  let entry=null,title='',preview='',description='',url=null,tag='PROJECT',status=null,shopLink=false,play=null;
  const backPath=(kind==='manse'||kind==='recipe'||kind==='web')?'works':kind==='apps'?'works/apps':'works/'+kind;
@@ -246,7 +272,8 @@ function appDetail(kind,id){
  if(kind==='manse'&&id==='app'){title='만세력';description='2026년 새로 구성한 명리 학습용 만세력입니다. 양력·음력·윤달·출생 시각을 입력하면 사주 원국과 오행·십성·대운·세운·월운을 살펴볼 수 있습니다. 《연해자평》《삼명통회》《적천수》《자평진전》《궁통보감》의 주요 관점을 참고한 해설과 다중 인물 저장 기능을 제공합니다. 절기 경계와 해석은 정밀 검증이 필요한 참고용입니다.';preview='thumbnail_04_manse.webp';url='manse-2026.html';tag='FOUR PILLARS / NEW 2026';}
  if(kind==='recipe'&&id==='app'){title='냉장고 털기 AI';description='냉장고에 있는 재료를 바탕으로 가능한 요리를 찾아보는 AI 레시피 앱입니다.';preview='thumbnail_05_recipe.webp';url=external.recipe;tag='RECIPE WEB APP';}
  if(!title)return notFound();
- return `<div class="page detail-page">${back(backPath,backTitle)}<header class="detail-top"><div class="section-overline">03 / WORKS · ${esc(tag)}</div><h1>${esc(title)}</h1></header><div class="app-detail ${kind==='manse'||kind==='recipe'?'equal-panels':''}"><div class="app-preview">${img(preview,title+' 승인된 실제 화면')}</div><div class="app-description"><div class="eyebrow">PROJECT OVERVIEW</div><h2>${esc(title)}</h2><p>${esc(description)}</p>${play?`<div style="display:flex;flex-wrap:wrap;gap:10px">${ext(play,'Google Play에서 받기')}${ext(url,'자세한 내용 확인하기','secondary-button')}</div>`:url?ext(url,shopLink?'자세한 내용 확인하기':kind==='manse'?'새 만세력 실행하기':'실제 서비스 열기'):`<div class="meta-row"><span class="meta-tag">${esc(status||'외부 실행 링크 미제공')}</span></div>`}<p class="small-note">${shopLink?'새 탭에서 자세한 소개 페이지가 열립니다.':url?'새 탭에서 실제 사이트 또는 프로그램이 열립니다.':status?'':'공개된 실행 주소가 확인되기 전에는 작동하지 않는 링크를 만들지 않습니다.'}</p>${back(backPath,backTitle)}</div></div></div>`;
+ const hj=kind==='apps'&&id==='hanjul';
+ return `<div class="page detail-page${hj?' hanjul-detail':''}">${back(backPath,backTitle)}<header class="detail-top"><div class="section-overline">03 / WORKS · ${esc(tag)}</div><h1>${esc(title)}</h1></header><div class="app-detail ${kind==='manse'||kind==='recipe'?'equal-panels':''}"><div class="app-preview">${img(preview,hj?'필름 보관장 앞에서 빛을 비추는 영사기':title+' 승인된 실제 화면')}</div><div class="app-description"><div class="eyebrow">PROJECT OVERVIEW</div><h2>${esc(hj?HANJUL.lead:title)}</h2><p>${esc(description)}</p>${hj?`<ul class="hj-features" aria-label="주요 기능">${HANJUL.features.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${play?`<div style="display:flex;flex-wrap:wrap;gap:10px">${ext(play,'Google Play에서 받기')}${ext(url,'자세한 내용 확인하기','secondary-button')}</div>`:url?ext(url,shopLink?'자세한 내용 확인하기':kind==='manse'?'새 만세력 실행하기':'실제 서비스 열기'):`<div class="meta-row"><span class="meta-tag">${esc(status||'외부 실행 링크 미제공')}</span></div>`}<p class="small-note">${shopLink?'새 탭에서 자세한 소개 페이지가 열립니다.':url?'새 탭에서 실제 사이트 또는 프로그램이 열립니다.':status?'':'공개된 실행 주소가 확인되기 전에는 작동하지 않는 링크를 만들지 않습니다.'}</p>${back(backPath,backTitle)}</div></div>${hj?hanjulExample():''}</div>`;
 }
 /* 12/3 TOOLS — 검정·은빛. 큰 TOOLKIT 제목 + 도구 이름이 흐르는 띠 + 분야별 줄(마우스 올리면 도구 버튼이 밝아짐). 스타일 home-lab.css .tl-* */
 function tools(){

@@ -70,7 +70,8 @@
     requestAnimationFrame(loop);
   }
 
-  function check() { const page = document.querySelector('#app > .page.about-ed'); if (page && !page.dataset.ab) mount(page); }
+  // WORKS, 음악, TOOLS도 about-ed 스타일을 쓰므로 명찰이 있는 ABOUT에서만 실행
+  function check() { const page = document.querySelector('#app > .page.about-ed'); if (page && !page.dataset.ab && page.querySelector('.ab-badge')) mount(page); }
   new MutationObserver(check).observe(document.getElementById('app'), { childList: true });
   check();
 })();
