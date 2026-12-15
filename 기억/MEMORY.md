@@ -1,0 +1,13 @@
+- [크레딧 사용 전 확인](confirm-credits-before-spend.md) — 생성 전 잔액·비용 보여주고 동의받기
+- [남은 일 (12/13 기준)](todo-after-assignment.md) — 12/14 「밀레니엄」 대본 검토(공모전 12/20 마감), 개인채널 업로드, 재단노트 Play 후속
+- [결과물은 항상 띄우기](always-open-previews.md) — 스크린샷·영상은 경로만 말고 파일을 직접 열기
+- [에스디하우스 작업 위치](sdhaus-work-location.md) — D:\에스디하우스 저장, GitHub(sdhaus.co.kr) 배포
+- [YUNASLAB 사이트 결정](yunaslab-site-decisions.md) — 표지→목차, AI 코어 유지, 문의 yuna511@naver.com
+- [왓챠 별점 백업](watcha-ratings-backup.md) — 옵시디언 복구본 1,744편, D:\백업·구글드라이브 위치
+- [한옥 김밥 쇼츠 (12/13 이어서)](hanok-gimbap-shorts.md) — "한옥쇼츠 계속하자" 하면 여기서 시작
+- [화면 안내는 짧게](short-step-by-step-guidance.md) — 메뉴 추측 금지, 스크린샷 폴더 보고 한 단계씩
+- [한 줄 콘티 앱](hanjul-conti-app.md) — 12/13 yunaslab.com/hanjul-conti/ 배포 완료, 원본 E:\claude\한줄콘티, 수정 요청 계속 받는 중
+- [작업 위치 = 구글 드라이브 (12/15)](work-location-google-drive.md) — 집 G:\내 드라이브\claude, 회사 K:\claude, 정리해줘→작업노트
+- [칸 끝선 맞추기](align-column-edges.md) — 나란한 칸 아래쪽 끝 늘 맞추고 스크린샷으로 확인
+- [브라우저는 크롬](browser-chrome.md) — 엣지 안 씀, 띄울 땐 크롬
+- [AI 작업실 화면](yunaslab-office.md) — 원본 G:작업실·바탕화면(Lively)·공개 office/, 일 시키면 Claude가 data.js 갱신
