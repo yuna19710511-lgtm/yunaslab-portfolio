@@ -519,7 +519,11 @@
   }
   function select(id) { current = current === id ? null : id; render(); }
 
-  if (D.public) $("#homeLink").style.display = "inline";
+  if (D.public) { // 공개용: 제목 전체를 눌러도 홈페이지로
+    const br = document.querySelector(".brand"), hl = $("#homeLink");
+    hl.style.display = "inline"; br.style.cursor = "pointer"; br.title = "YUNASLAB 홈으로";
+    br.onclick = () => { location.href = hl.getAttribute("href"); };
+  }
   render();
   tick();
 })();
