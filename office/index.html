@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YUNASLAB 작업실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{ --paper:#f5f0e6; --paper2:#ede6d8; --ink:#2f2b26; --ink2:#6d655a; --line:#d8cfbf; --red:#b5483b; --card:#fbf8f2; }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper); color:var(--ink); font-family:"Gowun Dodum",system-ui,sans-serif; font-size:15px; line-height:1.5}
+  button{font:inherit; color:inherit}
+
+  header{display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:14px 24px; border-bottom:1px solid var(--line); background:var(--card)}
+  .brand{font-size:21px; letter-spacing:.03em}
+  .brand small{font-size:15px; color:var(--red); margin-left:8px}
+  .live{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:999px; padding:2px 12px; font-size:13px; background:#fff}
+  .live i{width:8px; height:8px; border-radius:50%; background:#9aa39a}
+  .live.on i{background:#4f8a5a; animation:pulse 3s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .hd-right{margin-left:auto; display:flex; gap:14px; align-items:center; color:var(--ink2); font-size:14px}
+  #clock{font-size:18px; color:var(--ink)}
+
+  main{display:grid; grid-template-columns:200px minmax(0,1fr) 340px}
+  aside{padding:14px 16px; border-right:1px solid var(--line); background:var(--card)}
+  aside h2,.panel h2{font-size:13px; color:var(--ink2); margin:14px 0 6px; font-weight:400; letter-spacing:.05em}
+  aside h2:first-child{margin-top:0}
+  .who{display:flex; align-items:center; gap:8px; width:100%; padding:4px 6px; border:0; background:none; border-radius:6px; cursor:pointer; text-align:left}
+  .who:hover{background:var(--paper2)}
+  .who.on{background:#fff; box-shadow:0 0 0 1px var(--line)}
+  .who .av{width:26px; height:26px; font-size:11px; border-width:2px !important; box-shadow:none}
+
+  .center{padding:14px 18px; min-width:0}
+  .timeline{display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px 18px; margin-bottom:10px}
+  #simClock{font-size:22px; min-width:62px; white-space:nowrap}
+  .jump .tok{transition:none !important}
+  .phase{border-radius:999px; padding:1px 10px; font-size:13px; background:var(--ink); color:#fff; white-space:nowrap}
+  .bar{position:relative; flex:1; height:6px; border-radius:6px; background:var(--paper2)}
+  .bar b{position:absolute; left:0; top:0; bottom:0; border-radius:6px; background:var(--red)}
+  .bar .tick{position:absolute; top:10px; font-size:11px; color:var(--ink2); transform:translateX(-50%)}
+  .btn{border:1px solid var(--ink); background:#fff; border-radius:8px; padding:4px 12px; cursor:pointer; font-size:13px; white-space:nowrap}
+  .btn.dark{background:var(--ink); color:#fff}
+
+  .stage{position:relative; width:100%; aspect-ratio:1344/752; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#e9e1d2}
+  .stage img{position:absolute; inset:0; width:100%; height:100%; display:block; transition:filter 2s}
+  .stage.night img{filter:brightness(.55) saturate(.7)}
+  .stage.dawn img{filter:brightness(.8) saturate(.85)}
+
+  .tok{position:absolute; width:0; height:0; transition:left 2.4s ease-in-out, top 2.4s ease-in-out, opacity 1s; z-index:2}
+  .tok .fig img{position:absolute; left:0; top:0; height:var(--fh,80px); width:auto; max-width:none; transform:translate(-50%,-100%); cursor:pointer; filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+  .tok.left .fig img{transform:translate(-50%,-100%) scaleX(-1)}
+  .tok.sit .fig img{transform:translate(-50%,-100%); height:calc(var(--fh,80px) * .66)}
+  .tok.boss.sit .fig img{height:calc(var(--fh,80px) * .9)}
+  .tok.boss.sit .bb{bottom:calc(var(--fh,80px) * .9 + 10px)}
+  .tok.sit.flip .fig img{transform:translate(-50%,-100%) scaleX(-1)}
+  .tok.sit .bb{bottom:calc(var(--fh,80px) * .66 + 10px)} .tok.sit .pg{bottom:calc(var(--fh,80px) * .66 + 2px)}
+  .ov{position:absolute; inset:0; background:url(office.jpg) 0 0/100% 100% no-repeat; pointer-events:none; transition:filter 2s}
+  .stage.night .ov{filter:brightness(.55) saturate(.7)} .stage.dawn .ov{filter:brightness(.8) saturate(.85)}
+  .tok:before{content:""; position:absolute; left:0; top:0; width:calc(var(--fh,80px) * .42); height:calc(var(--fh,80px) * .12); transform:translate(-50%,-50%); border-radius:50%; background:rgba(40,30,20,.28); filter:blur(2px)}
+  .tok.walk .fig img{animation:walk .45s ease-in-out infinite}
+  @keyframes walk{50%{margin-top:-5px}}
+  .tok.on .fig img{filter:drop-shadow(0 0 2px #b5483b) drop-shadow(0 0 3px #b5483b)}
+  .fast .tok{transition:left .9s ease-in-out, top .9s ease-in-out, opacity .5s}
+  .stage.meeting .tok .bb,.stage.meeting .tok .pg{display:none}
+  .stage.meeting .tok.lead .bb{display:block}
+  .av{display:grid; place-items:center; width:42px; height:42px; border-width:3px !important; border-radius:50%; color:#fff; font-size:14px; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .tok.outer .av{border-style:dashed; opacity:.92}
+  .tok.boss .av{width:50px; height:50px; font-size:16px}
+  .tok.lead .av{width:46px; height:46px}
+  .tok .nm{position:absolute; left:0; top:4px; transform:translateX(-50%); font-size:11.5px; white-space:nowrap; background:rgba(251,248,242,.92); border-radius:6px; padding:0 5px}
+  .tok .pg{position:absolute; left:0; bottom:calc(var(--fh,80px) + 3px); transform:translateX(-50%); width:30px; height:4px; border-radius:3px; background:rgba(255,255,255,.75); overflow:hidden}
+  .tok .pg b{display:block; height:100%; background:#4f8a5a}
+  .tok .bb{position:absolute; left:0; bottom:calc(var(--fh,80px) + 12px); transform:translateX(-50%); background:#fff; border:1px solid var(--ink); border-radius:10px; padding:2px 9px; font-size:12.5px; white-space:nowrap; opacity:0; transition:opacity .8s; pointer-events:none}
+  .tok .bb:after{content:""; position:absolute; left:50%; top:100%; border:5px solid transparent; border-top-color:var(--ink); transform:translateX(-50%)}
+  .tok.talk .bb,.tok.on .bb{opacity:1}
+  .tok.talk .bb,.tok.on .bb{z-index:999}
+
+  @media (prefers-reduced-motion:reduce){ .tok{transition:none} .live.on i{animation:none} }
+
+  .banner{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:rgba(251,248,242,.95); border:1px solid var(--ink); border-radius:14px; padding:14px 26px; text-align:center; z-index:2000; transition:opacity .8s}
+  .banner .big{font-size:28px}
+  .banner .sm{color:var(--ink2); font-size:13px}
+  .banner.hide{opacity:0; pointer-events:none}
+  .stage.meeting .tok:not(.lead):not(.boss):not(.outer) .nm{display:none}
+  .meetTag{position:absolute; left:50.6%; top:64%; transform:translate(-50%,-50%); background:rgba(47,43,38,.85); color:#fff; border-radius:10px; padding:4px 12px; font-size:14px; z-index:1500; transition:opacity .8s; pointer-events:none}
+
+  .stats{display:flex; gap:10px; margin-top:10px; flex-wrap:wrap}
+  .stat{flex:1; min-width:120px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 14px}
+  .stat small{color:var(--ink2); font-size:12px; display:block}
+  .stat b{font-size:22px; font-weight:400}
+  .stat.red b{color:var(--red)}
+
+  .panel{padding:14px 16px; border-left:1px solid var(--line); background:var(--card)}
+  .card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:12px}
+  .card h3{margin:0; font-size:18px; font-weight:400}
+  .sub{color:var(--ink2); font-size:13px}
+  .dday{font-size:26px; color:var(--red)}
+  .team{margin:8px 0 10px}
+  .team .hd{display:flex; justify-content:space-between; font-size:14px}
+  .team .bar{margin:4px 0 6px; flex:none}
+  .task{display:flex; gap:6px; align-items:baseline; font-size:13px; padding:2px 0}
+  .chip{font-size:11px; border-radius:999px; padding:0 7px; border:1px solid var(--line); white-space:nowrap}
+  .chip.done{background:#e3efe5; border-color:#b9d3be}
+  .chip.doing{background:#f3ead6; border-color:#e0cfa6}
+  .chip.approval{background:#f6e0dc; border-color:#e3b3aa; color:var(--red)}
+  .task.done span:last-child{color:var(--ink2); text-decoration:line-through}
+  .ap{border-top:1px dashed var(--line); padding:8px 0}
+  .ap:first-of-type{border-top:0}
+  .ap .row{display:flex; gap:6px; margin-top:4px; align-items:center}
+  .stamp{color:var(--red); border:1.5px solid var(--red); border-radius:50%; padding:0 8px; font-size:13px; transform:rotate(-8deg); display:inline-block}
+  #pin{display:flex; flex-direction:column}
+  #pin > .card:last-child{flex:1 0 auto; margin-bottom:0}
+  .links a{display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px dotted var(--line); color:var(--ink); text-decoration:none; font-size:14px}
+  .links a:hover{color:var(--red)}
+  .links small{color:var(--ink2)}
+  .record{color:var(--red); margin-top:6px}
+  .hint{font-size:12px; color:var(--ink2)}
+
+  @media (max-width:1150px){
+    main{grid-template-columns:1fr}
+    aside{border-right:0; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:2px}
+    aside h2{width:100%} .who{width:auto}
+    .panel{border-left:0; border-top:1px solid var(--line)}
+    main{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:700px){
+    header{padding:10px 12px; gap:6px} .brand{font-size:18px} .brand small{font-size:13px}
+    .hd-right{margin-left:0; width:100%; justify-content:space-between; font-size:12.5px}
+    .center{order:-1; padding:10px} aside{padding:8px 10px}
+    .timeline{flex-wrap:wrap; gap:8px; padding:8px 10px 18px} .timeline .bar{order:3; flex:1 1 100%} #replay{margin-left:auto}
+    .tok .nm{font-size:10px; padding:0 3px} .tok .bb{font-size:11px; padding:1px 6px}
+    .tok .nm,.tok .bb,.tok .pg,.meetTag{display:none} .tok.on .nm,.tok.on .bb{display:block}
+    .stageHint{display:block !important}
+    .stat{min-width:90px; padding:6px 10px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><a id="homeLink" href="../" style="display:none;color:inherit;text-decoration:none;margin-right:10px">←</a>YUNASLAB 작업실<small>1인 AI 스튜디오</small></div>
+  <span class="live" id="live"><i></i><span id="liveTxt">출근 전</span></span>
+  <div class="hd-right">
+    <span id="headcount"></span>
+    <span id="clock"></span>
+  </div>
+</header>
+
+<main>
+  <aside id="roster"></aside>
+
+  <section class="center">
+    <div class="timeline">
+      <span id="simClock">--:--</span>
+      <span class="phase" id="phase">-</span>
+      <div class="bar" id="tl"><b id="tlFill"></b>
+        <span class="tick" style="left:0">07:00</span><span class="tick" style="left:50%">12:30</span><span class="tick" style="left:100%">18:00</span>
+      </div>
+      <button class="btn dark" id="replay">▶ 하루 다시 보기</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <img src="office.jpg" alt="YUNASLAB 작업실 사무실">
+      <div class="meetTag" id="meetTag" style="opacity:0"></div>
+      <div class="banner hide" id="banner"></div>
+    </div>
+    <div class="stageHint hint" style="display:none; margin-top:6px">사람을 누르면 이름과 하는 일이 보입니다. 두 손가락으로 크게 볼 수 있어요.</div>
+
+    <div class="stats" id="statsRow">
+      <div class="stat"><small>오늘 완료</small><b id="sDone">0</b>건</div>
+      <div class="stat"><small>진행 중</small><b id="sDoing">0</b>건</div>
+      <div class="stat red"><small>승인 대기</small><b id="sAp">0</b>건</div>
+      <div class="stat" id="crBox"><small>크레딧 잔액</small><b id="sCr">-</b></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel"></section>
+</main>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const D = window.OFFICE;
+  const $ = s => document.querySelector(s);
+  const team = id => D.teams.find(t => t.id === id);
+  const person = id => D.staff.find(s => s.id === id);
+  const W = 1344, H = 752;
+  const pct = ([x, y]) => [x / W * 100, y / H * 100];
+  const avStyle = (s, t) => s.img ? `background:${t.color} url('${s.img}') center/cover; border-color:${t.color}` : `background:${t.color}`;
+
+  // ---- 자리 ----
+  const LOBBY = [672, 712];
+  const MEET = [[540,392],[590,345],[635,345],[680,345],[725,345],[770,345],[590,428],[635,428],[680,428],[725,428],[770,428],[830,392]];
+  const commuters = D.staff.filter(s => s.type === "inner" || s.type === "lead");
+  commuters.sort((a, b) => (a.type === "lead" ? -1 : b.type === "lead" ? 1 : 0));
+  commuters.forEach((s, i) => { s.meet = MEET[i % MEET.length]; s.order = i; });
+  D.staff.forEach((s, i) => { s.face = s.face || (i % 2 ? "left" : "right"); });
+  D.staff.filter(s => s.type === "outer").forEach((s, i) => s.vorder = i);
+  // 협력사 방문 일정 (분 단위: 9*60=540)
+  const VISITS = {
+    muse:   [{ at: 545, dur: 40, to: [800, 548], say: "게시물 확인 부탁해요" }, { at: 815, dur: 40, to: [842, 214], say: "다음 편 뭐예요?" }],
+    gemini: [{ at: 575, dur: 40, to: [930, 214], say: "자료 찾았어요" },        { at: 845, dur: 35, to: [1120, 598], say: "자료 좀 볼게요" }],
+    gpt:    [{ at: 630, dur: 40, to: [1072, 214], say: "대본 두 번째 의견" },    { at: 900, dur: 40, to: [668, 178], say: "교차 검토 끝났어요" }],
+    pickle: [{ at: 660, dur: 30, to: [372, 236], say: "결재 올립니다" },         { at: 960, dur: 30, to: [222, 322], say: "영수증 정리 완료" }],
+  };
+
+  // ---- 할 일 ----
+  const KEY = "yunaslab-office-approvals";
+  const store = JSON.parse(localStorage.getItem(KEY) || "{}");
+  const save = () => localStorage.setItem(KEY, JSON.stringify(store));
+  D.tasks.forEach((t, i) => t.id = t.id || "t" + i);
+  const statusOf = t => t.status === "approval" && store[t.id] === "ok" ? "done" : t.status;
+  const progressOf = id => {
+    const list = D.tasks.filter(t => t.who === id);
+    if (!list.length) return null;
+    return Math.round(list.reduce((a, t) => a + (statusOf(t) === "done" ? 100 : t.progress), 0) / list.length);
+  };
+
+  // ---- 사람 표시 ----
+  const stage = $("#stage");
+  D.staff.forEach(s => {
+    const t = team(s.team);
+    const el = document.createElement("div");
+    el.className = "tok " + s.type;
+    el.dataset.id = s.id;
+    const pg = progressOf(s.id);
+    el.innerHTML = `<div class="bb">${s.bubble || ""}</div>${pg !== null ? `<div class="pg"><b style="width:${pg}%"></b></div>` : ""}
+      <div class="fig"><img src="${s.img.replace("/p", "/f").replace(".jpg", ".png")}" alt="${s.name}"></div><div class="nm">${s.name}</div>`;
+    s.standImg = s.img.replace("/p", "/f").replace(".jpg", ".png"); // 일하는 자세 (자리·회의)
+    s.walkImg = s.img.replace("/p", "/w").replace(".jpg", ".png");
+    s.sitImg = s.img.replace("/p", "/s").replace(".jpg", ".png"); // 자기 자리에 앉은 자세
+    new Image().src = s.walkImg; new Image().src = s.sitImg; // 미리 불러오기
+    el.querySelector(".fig").onclick = () => select(s.id);
+    el.querySelector(".nm").onclick = () => select(s.id);
+    stage.appendChild(el);
+    s.el = el;
+  });
+  const place = (s, xy, visible = true) => {
+    xy = [xy[0], xy[1] + 22];
+    const key = xy.join(",");
+    if (s.at && s.at !== key && visible && s.shown && !stage.classList.contains("jump")) {
+      const dx = xy[0] - +s.at.split(",")[0];
+      if (Math.abs(dx) > 2) s.el.classList.toggle("left", dx < 0);
+      s.el.classList.add("walk");
+      const im = s.el.querySelector(".fig img"); im.src = s.walkImg;
+      clearTimeout(s.walkT);
+      s.el.classList.remove("sit");
+      s.walkT = setTimeout(() => { s.el.classList.remove("walk"); settle(s, key); }, stage.classList.contains("fast") ? 900 : 2400);
+    }
+    s.at = key;
+    if (!s.el.classList.contains("walk")) settle(s, key);
+    s.el.style.zIndex = 2 + Math.round(xy[1]) + ((s.el.classList.contains("talk") || s.el.classList.contains("on")) && !s.el.classList.contains("sit") ? 800 : 0);
+    const [l, t] = pct(xy);
+    s.el.style.left = l + "%"; s.el.style.top = t + "%";
+    s.el.style.opacity = visible ? 1 : 0;
+    s.el.style.pointerEvents = visible ? "auto" : "none";
+    s.shown = visible;
+  };
+
+  // 멈춰 있을 때 자세: 자기 자리 = 앉기, 회의·방문·점심 = 서서 일하는 자세
+  function settle(s, key) {
+    const im = s.el.querySelector(".fig img");
+    const foot = p => [p[0], p[1] + 22].join(",");
+    const atSeat = key === foot(s.seat) && !stage.classList.contains("meeting");
+    s.el.classList.toggle("sit", atSeat);
+    s.el.classList.toggle("flip", atSeat && !!SITFLIP[s.id]);
+    if (atSeat) s.el.classList.remove("left");
+    im.src = atSeat ? s.sitImg : s.standImg;
+    if (!atSeat) {
+      const inMeet = stage.classList.contains("meeting") && s.meet && key === foot(s.meet);
+      s.el.classList.toggle("left", inMeet ? s.meet[0] > 680 : s.face === "left");
+    }
+  }
+
+  // 앉았을 때 왼쪽을 보는 사람 (라운지 오른쪽 의자)
+  const SITFLIP = { gemini: 1, muse: 1 };
+  // 앞에 놓인 책상: 사진에서 잘라 사람 앞에 다시 덮음 [x0, y0, x1, y1, 깊이]
+  const DESKS = [
+    [222, 240, 398, 300, 287],  // 대표 책상
+    [548, 158, 690, 200, 198],  // Claude 책상
+    [528, 538, 658, 584, 578],  // 디자인 검사관 책상
+    [688, 538, 818, 584, 578],  // 공개 전 검사관 책상
+    [1087, 320, 1235, 380, 323],// 제작실 두 번째 책상 (홈페이지 담당 앞)
+    [1102, 395, 1235, 452, 399],// 제작실 세 번째 책상 (앱 담당 앞)
+  ];
+  DESKS.forEach(([x0, y0, x1, y1, z]) => {
+    const d = document.createElement("div"); d.className = "ov";
+    d.style.clipPath = `inset(${y0 / H * 100}% ${100 - x1 / W * 100}% ${100 - y1 / H * 100}% ${x0 / W * 100}%)`;
+    d.style.zIndex = z; stage.appendChild(d);
+  });
+
+  const sizeFig = () => stage.style.setProperty("--fh", (stage.clientHeight * 0.125) + "px");
+  new ResizeObserver(sizeFig).observe(stage); sizeFig();
+
+  // ---- 하루 흐름 (분 단위) ----
+  const T = { start: 420, meetEnd: 480, lunch: 720, lunchEnd: 780, wrap: 1050, end: 1080 };
+  const fmtMin = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(Math.floor(m % 60)).padStart(2, "0");
+  function phaseAt(m) {
+    if (m < T.start) return { key: "before", label: "출근 전" };
+    if (m < T.start + 20) return { key: "arrive", label: "출근" };
+    if (m < T.meetEnd) return { key: "meeting", label: "아침 회의" };
+    if (m < T.lunch) return { key: "work", label: "팀별 업무" };
+    if (m < T.lunchEnd) return { key: "lunch", label: "점심" };
+    if (m < T.wrap) return { key: "work", label: "팀별 업무" };
+    if (m < T.end) return { key: "wrap", label: "하루 정리" };
+    return { key: "after", label: "퇴근" };
+  }
+
+  let talkTick = 0;
+  function apply(m) {
+    const ph = phaseAt(m);
+    $("#simClock").textContent = (replaying ? "다시 보기 " : "지금 ") + fmtMin(m);
+    $("#phase").textContent = ph.label;
+    $("#tlFill").style.width = Math.max(0, Math.min(100, (m - T.start) / (T.end - T.start) * 100)) + "%";
+    const working = !["before", "after"].includes(ph.key);
+    $("#live").classList.toggle("on", working);
+    $("#liveTxt").textContent = working ? "근무 중" : ph.label;
+    stage.classList.toggle("night", ph.key === "after" && m > T.end + 20);
+    stage.classList.toggle("dawn", ph.key === "before");
+    stage.classList.toggle("meeting", ph.key === "arrive" || ph.key === "meeting");
+
+    const doneCnt = D.tasks.filter(t => statusOf(t) === "done").length;
+    D.staff.forEach(s => {
+      if (s.type === "boss") return place(s, s.seat, true);
+      if (s.type === "outer") {
+        // 외부 협력사: 08:30 도착 → 라운지 대기, 정해진 시간에 다른 방에 들러 협의 → 17:40 돌아감
+        const inAt = 510 + s.vorder * 4, outAt = 1060 + s.vorder * 3;
+        if (m < inAt - 4) return place(s, LOBBY, false);
+        if (m < inAt) return place(s, LOBBY, true);
+        if (m >= outAt + 5) return place(s, LOBBY, false);
+        if (m >= outAt) return place(s, LOBBY, true);
+        if (ph.key === "lunch") return place(s, s.seat, true);
+        const v = (VISITS[s.id] || []).find(v => m >= v.at && m < v.at + v.dur);
+        s.visiting = v || null;
+        return place(s, v ? v.to : s.seat, true);
+      }
+      const arriveAt = T.start + s.order * 1.5;
+      const leaveAt = T.end + s.order * 1.2;
+      if (m < arriveAt) return place(s, LOBBY, false);
+      if (m < arriveAt + 3) return place(s, LOBBY, true);
+      if (ph.key === "arrive" || ph.key === "meeting") return place(s, s.meet, true);
+      if (ph.key === "lunch") return place(s, LOBBY, m < T.lunch + 3 + s.order * 0.3); // 점심 먹으러 나감
+      if (m >= T.lunchEnd && m < T.lunchEnd + 2) return place(s, LOBBY, true);              // 13:00 복귀
+      if (m < leaveAt) return place(s, s.seat, true);
+      if (m < leaveAt + 4) return place(s, LOBBY, true);
+      return place(s, LOBBY, false);
+    });
+
+    const mt = $("#meetTag");
+    if (ph.key === "lunch") { mt.textContent = "점심시간 · 다들 밥 먹으러 나갔어요 (13:00 복귀)"; mt.style.opacity = 1; }
+    else if (ph.key === "meeting") { mt.textContent = `오늘 할 일 ${D.tasks.filter(t => statusOf(t) !== "done").length}건 배정`; mt.style.opacity = 1; }
+    else if (ph.key === "wrap") { mt.textContent = "오늘 정리 중"; mt.style.opacity = 1; }
+    else mt.style.opacity = 0;
+
+    const bn = $("#banner");
+    if (ph.key === "before") {
+      bn.innerHTML = `<div class="sm">YUNASLAB · 1인 AI 스튜디오</div><div class="big">07:00</div><div>출근 대기 중</div>`;
+      bn.classList.remove("hide");
+    } else if (ph.key === "after") {
+      const ap = D.tasks.filter(t => statusOf(t) === "approval").length;
+      bn.innerHTML = D.public ? `<div class="sm">YUNASLAB · 07:00 → 18:00</div><div class="big">모두 퇴근</div><div class="sm">내일 07:00에 다시 출근합니다</div>`
+        : `<div class="sm">오늘의 업무 결과 · 07:00 → 18:00</div><div class="big">${doneCnt}건 완료</div><div class="sm">승인 대기 ${ap}건</div>`;
+      bn.classList.remove("hide");
+    } else bn.classList.add("hide");
+
+    D.staff.forEach(s => {
+      s.el.classList.remove("talk");
+      if (s.type === "outer") s.el.querySelector(".bb").textContent = s.visiting ? s.visiting.say : (s.bubble || "");
+    });
+    if (ph.key === "meeting") { const c = person("claude"); if (c) c.el.classList.add("talk"); }
+    else if (working) {
+      D.staff.forEach(s => { if (s.visiting) s.el.classList.add("talk"); });
+      const talkers = D.staff.filter(s => s.bubble && s.shown && !s.visiting);
+      for (let k = 0; k < 4 && talkers.length; k++) talkers[(talkTick * 4 + k) % talkers.length].el.classList.add("talk");
+    }
+  }
+
+  // ---- 시계 ----
+  const kstNow = () => {
+    const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+    return (+p.find(x => x.type === "hour").value % 24) * 60 + +p.find(x => x.type === "minute").value;
+  };
+  const fmt = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+
+  let replaying = null;
+  function tick() {
+    $("#clock").textContent = fmt.format(new Date());
+    const q = new URLSearchParams(location.search).get("t"); // 예: ?t=07:40 (시간 미리보기)
+    if (!replaying) apply(q ? (+q.split(":")[0]) * 60 + (+q.split(":")[1] || 0) : kstNow());
+  }
+  setInterval(() => { talkTick++; tick(); }, 5000);
+
+  // 다시 보기가 끝나면 걸어오지 않고 바로 지금 자리로
+  function jumpNow() {
+    stage.classList.add("jump");
+    D.staff.forEach(s => { clearTimeout(s.walkT); s.el.classList.remove("walk"); });
+    tick();
+    setTimeout(() => stage.classList.remove("jump"), 60);
+  }
+  function stopReplay() {
+    clearInterval(replaying); replaying = null;
+    stage.classList.remove("fast");
+    $("#replay").textContent = "▶ 하루 다시 보기";
+  }
+  $("#replay").onclick = () => {
+    if (replaying) { stopReplay(); jumpNow(); return; }
+    let m = 400;
+    stage.classList.add("fast");
+    $("#replay").textContent = "■ 멈추기";
+    apply(m);
+    replaying = setInterval(() => {
+      m += 6; if (m % 60 < 6) talkTick++;
+      apply(m);
+      if (m > 1115) { stopReplay(); setTimeout(jumpNow, 4000); }
+    }, 220);
+  };
+
+  // ---- 명단 ----
+  const roster = $("#roster");
+  D.teams.forEach(t => {
+    const list = D.staff.filter(s => s.team === t.id);
+    if (!list.length) return;
+    const h = document.createElement("h2"); h.textContent = t.name; roster.appendChild(h);
+    list.forEach(s => {
+      const b = document.createElement("button");
+      b.className = "who"; b.dataset.id = s.id;
+      b.innerHTML = `<span class="av" style="${avStyle(s, t)}">${s.img ? "" : s.init}</span>${s.name}`;
+      b.onclick = () => select(s.id);
+      roster.appendChild(b);
+    });
+  });
+  const nIn = D.staff.filter(s => s.type === "inner" || s.type === "lead").length;
+  const nOut = D.staff.filter(s => s.type === "outer").length;
+  $("#headcount").textContent = `Claude 팀 ${nIn}명 · 협력사 ${nOut}곳`;
+
+  // ---- 오른쪽 판 ----
+  let current = null;
+  const chipTxt = { todo: "대기", doing: "진행", done: "완료", approval: "승인 대기" };
+  function dday(iso) {
+    const k = d => new Date(d.toLocaleString("en-US", { timeZone: "Asia/Seoul" })).setHours(0, 0, 0, 0);
+    const n = Math.round((k(new Date(iso)) - k(new Date())) / 86400000);
+    return n > 0 ? `D-${n}` : n === 0 ? "D-day" : "마감 지남";
+  }
+  const taskHTML = t => { const st = statusOf(t); return `<div class="task ${st}"><span class="chip ${st}">${chipTxt[st]}</span><span>${t.title}</span></div>`; };
+  function approvalsHTML(list) {
+    return list.map(t => {
+      const st = store[t.id], who = person(t.who);
+      return `<div class="ap"><div>${t.title}</div><div class="sub">${who ? who.name : ""}</div>
+        <div class="row">${D.public ? `<span class="sub">대표 승인 기다리는 중</span>` : st ? `<span class="stamp">${st === "ok" ? "승인" : "보류"}</span><button class="btn" data-undo="${t.id}">되돌리기</button>`
+          : `<button class="btn dark" data-ok="${t.id}">승인</button><button class="btn" data-hold="${t.id}">보류</button>`}</div></div>`;
+    }).join("") || `<div class="sub">올라온 일이 없습니다.</div>`;
+  }
+
+  // 오른쪽 칸 아래 끝을 가운데(사무실·숫자 칸) 아래 끝에 맞춤 — 넘치면 오른쪽 칸 안에서만 스크롤
+  function alignCols() {
+    const pin = $("#pin"); if (!pin) return;
+    const wide = innerWidth > 1150;
+    const box = [...document.querySelectorAll(".center > *")].filter(e => e.offsetParent).pop();
+    if (!wide || !box) { pin.style.height = ""; pin.style.overflowY = ""; return; }
+    const h = box.getBoundingClientRect().bottom - pin.getBoundingClientRect().top;
+    pin.style.height = h + "px"; pin.style.overflowY = "auto";
+  }
+  addEventListener("resize", () => alignCols());
+  new ResizeObserver(() => alignCols()).observe(stage);
+
+  function render() {
+    const P = $("#panel");
+    const aps = D.tasks.filter(t => t.status === "approval");
+    let h = "";
+    if (current) {
+      const s = person(current), t = team(s.team);
+      const mine = D.tasks.filter(x => x.who === s.id);
+      h += `<div class="card"><h3>${s.name}</h3><div class="sub">${s.title} · ${t.name}${s.type === "outer" ? " · 외부 협력사" : s.type === "boss" ? "" : " · Claude"}</div>
+        <p style="margin:8px 0">${s.role}</p>
+        ${D.public ? "" : mine.length ? mine.map(taskHTML).join("") : `<div class="sub">맡은 일이 아직 없습니다.</div>`}
+        ${s.record ? `<div class="record">${s.record}</div>` : ""}
+        ${s.link ? `<a class="btn dark" style="display:inline-block;margin-top:10px;text-decoration:none" href="${s.link}" target="_blank" rel="noopener">${s.name} 열기 ↗</a>` : ""}</div>
+        <button class="btn" id="back" style="margin-bottom:12px">← 전체 보기</button>`;
+    } else if (D.public) {
+      h += `<div class="card"><h2 style="margin-top:0">YUNASLAB 작업실</h2>
+        <p style="margin:6px 0">혼자 운영하는 AI 스튜디오입니다. 대표 한 명과 Claude 직원 11명, 협력 AI 4곳이 출근해 회의하고, 각자 자리에서 일하고, 퇴근합니다.</p>
+        <div class="hint">사람을 누르면 맡은 일이 보이고, ▶ 하루 다시 보기로 하루를 30초에 볼 수 있습니다. 움직임은 한국 시간에 맞춘 연출입니다.</div></div>`;
+    } else {
+      if (D.deadlines.length) h += `<div class="card">${D.deadlines.map(d => `<span class="dday">${dday(d.date)}</span> ${d.title}`).join("<br>")}</div>`;
+      h += `<div class="card"><h2 style="margin-top:0">승인 대기함</h2>${approvalsHTML(aps)}
+        <div class="hint" style="margin-top:6px">${D.public ? "Claude 팀이 만든 결과는 대표가 승인해야 밖으로 나갑니다." : "여기 표시는 이 브라우저에만 남습니다. 실제로 진행하려면 Claude에게 \"승인했어\"라고 말해 주세요."}</div></div>`;
+      h += `<div class="card"><h2 style="margin-top:0">팀별 진행</h2>${D.teams.map(t => {
+        const ids = D.staff.filter(s => s.team === t.id).map(s => s.id);
+        const ts = D.tasks.filter(x => ids.includes(x.who));
+        if (!ts.length) return "";
+        const avg = Math.round(ts.reduce((a, x) => a + (statusOf(x) === "done" ? 100 : x.progress), 0) / ts.length);
+        return `<div class="team"><div class="hd"><span>${t.name}</span><span class="sub">${ts.length}건 · ${avg}%</span></div>
+          <div class="bar"><b style="width:${avg}%;background:${t.color}"></b></div>${ts.map(taskHTML).join("")}</div>`;
+      }).join("")}</div>`;
+    }
+    h += `<div class="card links"><h2 style="margin-top:0">AI 동료</h2>${D.staff.filter(x => x.link).map(x => `<a href="${x.link}" target="_blank" rel="noopener">${x.name}<small>${x.title}</small></a>`).join("")}
+      <h2>채널</h2>${D.channels.map(c => `<a href="${c.url}" target="_blank" rel="noopener">${c.name}<small>${c.note}</small></a>`).join("")}
+      ${D.public ? "" : `<div class="hint" style="margin-top:8px">내용 기준일 ${D.updated} · 출근·퇴근은 시간에 맞춘 연출이고, 할 일과 진행률은 실제 작업 기록입니다.</div>`}</div>`;
+    P.innerHTML = `<div id="pin">${h}</div>`;
+    alignCols();
+    P.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => { store[b.dataset.ok] = "ok"; save(); refresh(); });
+    P.querySelectorAll("[data-hold]").forEach(b => b.onclick = () => { store[b.dataset.hold] = "hold"; save(); refresh(); });
+    P.querySelectorAll("[data-undo]").forEach(b => b.onclick = () => { delete store[b.dataset.undo]; save(); refresh(); });
+    const back = $("#back"); if (back) back.onclick = () => select(null);
+    document.querySelectorAll(".who").forEach(b => b.classList.toggle("on", b.dataset.id === current));
+    D.staff.forEach(s => s.el.classList.toggle("on", s.id === current));
+
+    $("#sDone").textContent = D.tasks.filter(t => statusOf(t) === "done").length;
+    $("#sDoing").textContent = D.tasks.filter(t => statusOf(t) === "doing").length;
+    $("#sAp").textContent = D.tasks.filter(t => statusOf(t) === "approval").length;
+    $("#sCr").textContent = D.credits != null ? D.credits : "-";
+    if (D.public) { $("#crBox").style.display = "none"; $("#statsRow").style.display = "none"; }
+    alignCols();
+  }
+  function refresh() {
+    D.staff.forEach(s => { const pg = progressOf(s.id); const b = s.el.querySelector(".pg b"); if (b) b.style.width = pg + "%"; });
+    render();
+  }
+  function select(id) { current = current === id ? null : id; render(); }
+
+  if (D.public) $("#homeLink").style.display = "inline";
+  render();
+  tick();
+})();
+</script>
+</body>
+</html>
